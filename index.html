@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecipeFind — Discover Every Dish</title>
+
+  <!-- ✅ EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f0f4ff; --surface: #ffffff; --border: #d0d9f5;
+      --accent: #2f5fce; --accent2: #4a7de8; --accent3: #1a3fa0;
+      --accent-light: #ebf0ff; --accent-glow: rgba(47,95,206,0.18);
+      --text: #0f1c3f; --muted: #5a6a92; --radius: 14px;
+      --shadow: 0 4px 20px rgba(47,95,206,0.10); --shadow-lg: 0 12px 40px rgba(47,95,206,0.18);
+      --green: #16a34a; --green-light: #dcfce7;
+      --gold: #d97706; --gold-light: #fef3c7;
+      --chef: #7c3aed; --chef-light: #ede9fe;
+      --red: #dc2626; --red-light: #fee2e2;
+    }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ─── EMAILJS CONFIG BANNER ─── */
+    .config-banner {
+      background: linear-gradient(90deg,#7c3aed,#a78bfa);
+      color: white; padding: 10px 20px; font-size: 0.82rem; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .config-banner a { color: #fde68a; font-weight: 700; }
+    .config-banner .cfg-inputs { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .config-banner input { padding: 4px 10px; border-radius: 6px; border: none; font-size: 0.78rem; font-family: 'Nunito',sans-serif; width: 170px; }
+    .config-banner button { padding: 5px 12px; background: white; color: #7c3aed; border: none; border-radius: 6px; font-weight: 700; font-size: 0.78rem; cursor: pointer; font-family: 'Nunito',sans-serif; }
+    .config-banner.saved { background: linear-gradient(90deg,#16a34a,#22c55e); }
+
+    /* ─── HEADER ─── */
+    header {
+      background: linear-gradient(90deg,#1a3fa0 0%,#2f5fce 60%,#4a7de8 100%);
+      padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between;
+      gap: 0.75rem; position: sticky; top: 0; z-index: 100; height: 64px;
+      box-shadow: 0 2px 20px rgba(47,95,206,0.35);
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .btn-back { display: none; align-items: center; gap: 5px; background: rgba(255,255,255,0.18); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 10px; padding: 6px 12px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-back.visible { display: flex; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: #fff; cursor: pointer; flex-shrink: 0; }
+    .logo span { color: #a8c4ff; }
+    .header-center { display: flex; gap: 8px; flex: 1; max-width: 420px; }
+    .header-center input { flex: 1; padding: 0.55rem 1rem; border: 2px solid rgba(255,255,255,0.3); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; background: rgba(255,255,255,0.15); color: #fff; outline: none; }
+    .header-center input::placeholder { color: rgba(255,255,255,0.6); }
+    .header-center input:focus { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.22); }
+    .btn-search { padding: 0.55rem 1.1rem; background: #fff; color: var(--accent3); border: none; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-login { padding: 0.45rem 0.9rem; background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.4); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .btn-register { padding: 0.45rem 0.9rem; background: #fff; color: var(--accent3); border: none; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .btn-add-recipe { padding: 0.45rem 0.9rem; background: rgba(255,255,255,0.92); color: var(--accent3); border: none; border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+    .avatar-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); overflow: hidden; cursor: pointer; flex-shrink: 0; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .lang-wrap { position: relative; flex-shrink: 0; }
+    .lang-trigger { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.15); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 10px; padding: 5px 10px; font-family: 'Nunito', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .lang-trigger:hover { background: rgba(255,255,255,0.25); }
+    .lang-dropdown { position: absolute; top: calc(100% + 6px); right: 0; background: white; border: 1.5px solid var(--border); border-radius: 14px; box-shadow: 0 8px 30px rgba(47,95,206,0.2); width: 220px; max-height: 360px; overflow-y: auto; z-index: 500; display: none; }
+    .lang-dropdown.open { display: block; }
+    .lang-search-box { padding: 10px; border-bottom: 1px solid var(--border); }
+    .lang-search-box input { width: 100%; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; outline: none; }
+    .lang-group-label { font-size: 0.68rem; font-weight: 700; color: var(--muted); padding: 8px 12px 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .lang-option { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 0.83rem; font-weight: 600; color: var(--text); cursor: pointer; }
+    .lang-option:hover { background: var(--accent-light); }
+    .lang-option.active { background: var(--accent-light); color: var(--accent); }
+    .lang-option .lflag { font-size: 1.1rem; width: 22px; text-align: center; }
+    .admin-crown { background: linear-gradient(90deg,#dc2626,#ef4444); color: white; font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+    .breadcrumb-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.5rem 2rem; display: none; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .breadcrumb-bar.visible { display: flex; }
+    .bc-item { cursor: pointer; color: var(--accent); }
+    .bc-item:hover { text-decoration: underline; }
+    .bc-sep { color: var(--border); }
+    .filters { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.65rem 2rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .filters label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .filters select { padding: 0.4rem 0.9rem; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; background: var(--bg); color: var(--text); cursor: pointer; outline: none; }
+    .chips-bar { display: flex; gap: 8px; padding: 0.75rem 2rem; background: var(--accent-light); border-bottom: 1px solid #c8d5f8; overflow-x: auto; scrollbar-width: none; }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip { padding: 6px 14px; background: white; border: 1.5px solid #c8d5f8; border-radius: 40px; font-size: 0.8rem; font-weight: 600; color: var(--accent3); cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0; }
+    .chip:hover, .chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+    main { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg,#1a3fa0 0%,#2f5fce 55%,#4a7de8 100%); border-radius: 22px; padding: 3rem 2.5rem; color: white; margin-bottom: 2.5rem; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
+    .hero::before { content: ""; position: absolute; width: 300px; height: 300px; background: radial-gradient(circle,rgba(255,255,255,0.12) 0%,transparent 70%); top: -80px; right: -60px; border-radius: 50%; }
+    .hero::after { content: "🍽️"; position: absolute; right: 2.5rem; top: 50%; transform: translateY(-50%); font-size: 5.5rem; opacity: 0.22; }
+    .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.35); border-radius: 40px; padding: 4px 14px; font-size: 0.75rem; font-weight: 700; margin-bottom: 1rem; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.1rem; font-weight: 700; margin-bottom: 0.6rem; line-height: 1.2; }
+    .hero p { opacity: 0.85; font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .hero-cta { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.95); color: var(--accent3); padding: 0.7rem 1.4rem; border-radius: 12px; font-weight: 700; font-size: 0.92rem; cursor: pointer; border: none; font-family: 'Nunito', sans-serif; transition: all 0.15s; }
+    .hero-cta:hover { background: #fff; transform: translateY(-2px); }
+    .section-heading { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.1rem; display: flex; align-items: center; gap: 10px; }
+    .section-heading::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .results-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.1rem; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.15s,box-shadow 0.15s; position: relative; }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: #a8c0f0; }
+    .card img { width: 100%; height: 148px; object-fit: cover; display: block; background: #dde6ff; }
+    .card-body { padding: 0.75rem 1rem 1rem; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 0.92rem; font-weight: 500; line-height: 1.35; margin-bottom: 4px; }
+    .card-meta { font-size: 0.73rem; color: var(--muted); font-weight: 500; }
+    .card-tag { display: inline-block; background: var(--accent-light); color: var(--accent); font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+    .card-tag.user-tag { background: var(--green-light); color: var(--green); }
+    .fav-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; background: rgba(255,255,255,0.92); border: none; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .fav-btn:hover { transform: scale(1.18); }
+    .community-badge { position: absolute; top: 8px; left: 8px; background: var(--green); color: white; font-size: 0.62rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .skeleton { background: linear-gradient(90deg,#dde6ff 25%,#eef1ff 50%,#dde6ff 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 8px; }
+    @keyframes shimmer { 0%{background-position:200% 0}100%{background-position:-200% 0} }
+    .skeleton-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .skeleton-img { height: 148px; }
+    .skeleton-body { padding: 0.75rem 1rem 1rem; }
+    .skeleton-line { height: 13px; margin-bottom: 8px; }
+    .skeleton-line.short { width: 55%; }
+    .overlay { position: fixed; inset: 0; background: rgba(10,20,60,0.65); display: flex; align-items: center; justify-content: center; z-index: 300; padding: 1rem; animation: fadeIn 0.15s ease; }
+    @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+    @keyframes slideUp { from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1} }
+    .modal { background: var(--surface); border-radius: 20px; max-width: 580px; width: 100%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.2s ease; box-shadow: 0 20px 60px rgba(10,20,80,0.3); }
+    .modal-hero-img { width: 100%; height: 230px; object-fit: cover; border-radius: 20px 20px 0 0; background: #dde6ff; }
+    .modal-body { padding: 1.5rem 1.75rem 2rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+    .modal-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .close-btn { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 0.8rem; color: var(--muted); cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 600; flex-shrink: 0; }
+    .close-btn:hover { background: var(--border); }
+    .modal-section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 1.25rem 0 0.6rem; }
+    .ing-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ing-pill { background: var(--accent-light); color: var(--accent3); border-radius: 20px; padding: 4px 11px; font-size: 0.77rem; font-weight: 600; border: 1px solid #c8d5f8; }
+    .instructions { font-size: 0.87rem; color: var(--muted); line-height: 1.8; }
+    .yt-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 1rem; color: var(--accent); font-size: 0.85rem; font-weight: 700; text-decoration: none; background: var(--accent-light); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); }
+    .auth-modal { background: var(--surface); border-radius: 22px; max-width: 460px; width: 100%; animation: slideUp 0.2s ease; overflow: hidden; box-shadow: 0 20px 60px rgba(10,20,80,0.3); }
+    .auth-top { background: linear-gradient(135deg,#1a3fa0,#4a7de8); padding: 2rem 2rem 1.5rem; color: white; text-align: center; position: relative; overflow: hidden; }
+    .auth-top::before { content: ""; position: absolute; width: 200px; height: 200px; background: radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%); top: -60px; right: -40px; border-radius: 50%; }
+    .auth-emoji { font-size: 2.2rem; display: block; margin-bottom: 0.4rem; }
+    .auth-top h2 { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; }
+    .auth-top p { opacity: 0.85; font-size: 0.82rem; }
+    .auth-tabs { display: flex; border-bottom: 2px solid var(--border); }
+    .auth-tab { flex: 1; padding: 0.85rem; text-align: center; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; border: none; background: none; font-family: 'Nunito', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .auth-body { padding: 1.4rem 1.8rem 1.8rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .form-input { width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s,box-shadow 0.15s; font-weight: 500; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .form-input::placeholder { color: #aab; }
+    .pw-wrap { position: relative; }
+    .pw-wrap .form-input { padding-right: 2.8rem; }
+    .pw-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--muted); }
+    .form-textarea { width: 100%; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; background: var(--bg); color: var(--text); outline: none; font-weight: 500; resize: vertical; min-height: 110px; line-height: 1.6; }
+    .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .form-select { width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 0.9rem; background: var(--bg); color: var(--text); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6a92' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+    .btn-full { width: 100%; padding: 0.85rem; font-size: 0.95rem; border-radius: 10px; margin-top: 4px; background: var(--accent); color: white; font-weight: 700; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; }
+    .btn-full:hover { background: var(--accent3); }
+    .btn-full:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-switch { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 1rem; }
+    .auth-switch a { color: var(--accent); font-weight: 700; cursor: pointer; }
+    .auth-msg { font-size: 0.82rem; padding: 9px 13px; border-radius: 8px; margin-bottom: 12px; font-weight: 500; }
+    .auth-msg.error { background: #fee2e2; color: #b91c1c; }
+    .auth-msg.success { background: #dbeafe; color: #1d4ed8; }
+    .auth-msg.info { background: #fef3c7; color: #92400e; }
+    .pw-strength { margin-top: 5px; height: 4px; border-radius: 4px; background: var(--border); overflow: hidden; }
+    .pw-strength-fill { height: 100%; width: 0; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+    .pw-hint { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+    .role-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+    .role-card { border: 2px solid var(--border); border-radius: 14px; padding: 1rem 0.75rem; cursor: pointer; text-align: center; transition: all 0.2s; background: var(--bg); position: relative; }
+    .role-card:hover { border-color: var(--accent); background: var(--accent-light); }
+    .role-card.selected { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .role-card.selected-chef { border-color: var(--chef); background: var(--chef-light); box-shadow: 0 0 0 3px rgba(124,58,237,0.18); }
+    .role-card-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+    .role-card-title { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .role-card-sub { font-size: 0.7rem; color: var(--muted); line-height: 1.4; }
+    .role-check { position: absolute; top: 6px; right: 8px; width: 18px; height: 18px; background: var(--accent); border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 0.6rem; color: white; }
+    .role-card.selected .role-check, .role-card.selected-chef .role-check { display: flex; }
+    .role-card.selected-chef .role-check { background: var(--chef); }
+    .forgot-pw-link { display: block; text-align: right; font-size: 0.78rem; color: var(--accent); font-weight: 700; cursor: pointer; margin-top: 4px; text-decoration: none; }
+    .forgot-pw-link:hover { text-decoration: underline; }
+    .fpw-screen { animation: slideUp 0.2s ease; }
+    .fpw-back-btn { display: inline-flex; align-items: center; gap: 5px; background: none; border: none; color: var(--accent); font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 0; margin-bottom: 1rem; }
+    .fpw-back-btn:hover { text-decoration: underline; }
+    .fpw-icon-box { width: 64px; height: 64px; background: var(--accent-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1rem; border: 2px solid #c8d5f8; }
+    .fpw-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; text-align: center; margin-bottom: 4px; }
+    .fpw-sub { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 1.25rem; line-height: 1.5; }
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin: 1rem 0; }
+    .otp-box { width: 46px; height: 52px; border: 2px solid var(--border); border-radius: 10px; text-align: center; font-size: 1.3rem; font-weight: 700; font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .otp-box:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .otp-box.filled { border-color: var(--accent); background: var(--accent-light); }
+    .otp-timer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .otp-timer span { color: var(--accent); font-weight: 700; }
+    .resend-link { display: block; text-align: center; font-size: 0.78rem; color: var(--accent); font-weight: 700; cursor: pointer; margin-bottom: 1rem; }
+    .resend-link:hover { text-decoration: underline; }
+    .resend-link.disabled { color: var(--muted); cursor: default; pointer-events: none; }
+    .step-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 1.5rem; }
+    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all 0.3s; }
+    .step-dot.active { background: var(--accent); transform: scale(1.3); }
+    .step-dot.done { background: var(--green); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)} }
+    .shake { animation: shake 0.4s ease; }
+
+    /* Sending spinner */
+    .sending-state { display: flex; flex-direction: column; align-items: center; padding: 2rem 0; gap: 12px; }
+    .spinner { width: 44px; height: 44px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* EmailJS not configured warning */
+    .ejsw { background: #fff3cd; border: 1.5px solid #ffc107; border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; color: #856404; margin-bottom: 12px; line-height: 1.5; }
+    .ejsw a { color: var(--accent); font-weight: 700; }
+
+    #page-profile { background: var(--bg); min-height: 100vh; }
+    .profile-wrapper { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .profile-hero-banner { background: linear-gradient(135deg,#0f2d80 0%,#1a3fa0 40%,#2f5fce 75%,#4a7de8 100%); border-radius: 24px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 1.5rem; box-shadow: 0 16px 48px rgba(26,63,160,0.35); }
+    .profile-hero-banner::before { content: ""; position: absolute; width: 380px; height: 380px; background: radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 65%); top: -120px; right: -80px; border-radius: 50%; }
+    .profile-hero-inner { display: flex; align-items: center; gap: 1.75rem; position: relative; z-index: 1; }
+    .profile-avatar-ring { width: 90px; height: 90px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.5); padding: 3px; flex-shrink: 0; background: rgba(255,255,255,0.15); }
+    .profile-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .profile-avatar-initials { width: 100%; height: 100%; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: white; font-family: 'Playfair Display', serif; }
+    .profile-hero-text { flex: 1; }
+    .profile-hero-text h2 { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; line-height: 1.15; margin-bottom: 4px; }
+    .profile-email { font-size: 0.88rem; opacity: 0.8; margin-bottom: 10px; }
+    .profile-hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .profile-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 12px; font-size: 0.75rem; font-weight: 700; }
+    .profile-badge.chef-badge { background: rgba(167,139,250,0.35); border-color: rgba(167,139,250,0.6); }
+    .profile-badge.viewer-badge { background: rgba(52,211,153,0.3); border-color: rgba(52,211,153,0.5); }
+    .profile-badge.admin-badge { background: rgba(220,38,38,0.4); border-color: rgba(220,38,38,0.7); }
+    .profile-stats-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; position: relative; z-index: 1; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1.25rem; }
+    .profile-stat { text-align: center; }
+    .profile-stat-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+    .profile-stat-label { font-size: 0.72rem; opacity: 0.75; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .profile-cols { display: grid; grid-template-columns: 1fr 320px; gap: 1.25rem; align-items: start; }
+    .profile-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 16px rgba(47,95,206,0.07); margin-bottom: 1.25rem; }
+    .profile-card-header { padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg,#f7f9ff 0%,#ffffff 100%); }
+    .profile-card-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .profile-card-count { background: var(--accent-light); color: var(--accent); font-size: 0.7rem; font-weight: 700; padding: 2px 10px; border-radius: 20px; font-family: 'Nunito', sans-serif; }
+    .profile-card-body { padding: 1.25rem 1.4rem; }
+    .profile-recipe-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(130px,1fr)); gap: 10px; }
+    .profile-recipe-item { border-radius: 12px; overflow: hidden; cursor: pointer; border: 1.5px solid var(--border); transition: transform 0.15s; background: var(--bg); }
+    .profile-recipe-item:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(47,95,206,0.15); border-color: #a8c0f0; }
+    .profile-recipe-item img { width: 100%; height: 78px; object-fit: cover; display: block; background: #dde6ff; }
+    .profile-recipe-item-label { font-size: 0.72rem; font-weight: 600; padding: 6px 8px; line-height: 1.3; color: var(--text); }
+    .profile-empty { text-align: center; padding: 2rem 1rem; color: var(--muted); }
+    .profile-empty-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; opacity: 0.5; }
+    .profile-empty p { font-size: 0.85rem; line-height: 1.6; }
+    .profile-empty .hint { font-size: 0.75rem; margin-top: 4px; opacity: 0.8; }
+    .edit-profile-row { display: flex; gap: 10px; align-items: center; margin-bottom: 1rem; }
+    .edit-profile-avatar-preview { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--border); overflow: hidden; flex-shrink: 0; background: var(--bg); }
+    .edit-profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .btn-save-profile { background: linear-gradient(90deg,#1a3fa0,#2f5fce); color: white; border: none; border-radius: 10px; padding: 0.65rem 1.4rem; font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .btn-logout-profile { background: var(--bg); color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 10px; padding: 0.65rem 1.2rem; font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-logout-profile:hover { background: #fee2e2; }
+    .profile-action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .quick-link-item { display: flex; align-items: center; gap: 12px; padding: 0.8rem 4px; border-bottom: 1px solid var(--border); cursor: pointer; transition: all 0.12s; border-radius: 8px; }
+    .quick-link-item:last-child { border-bottom: none; }
+    .quick-link-item:hover { background: var(--accent-light); padding-left: 10px; }
+    .quick-link-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .quick-link-text { flex: 1; }
+    .quick-link-text strong { font-size: 0.85rem; display: block; }
+    .quick-link-text span { font-size: 0.73rem; color: var(--muted); }
+    .quick-link-arrow { color: var(--muted); font-size: 0.85rem; }
+    .member-since-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 4px 12px; font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.9); }
+    .chef-wall { background: var(--surface); border-radius: 22px; max-width: 420px; width: 100%; animation: slideUp 0.2s ease; overflow: hidden; box-shadow: 0 20px 60px rgba(10,20,80,0.3); }
+    .chef-wall-top { background: linear-gradient(135deg,#4c1d95,#7c3aed,#a78bfa); padding: 2rem; color: white; text-align: center; }
+    .chef-wall-top .emoji { font-size: 2.8rem; display: block; margin-bottom: 6px; }
+    .chef-wall-top h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 4px; }
+    .chef-wall-top p { opacity: 0.85; font-size: 0.82rem; }
+    .chef-wall-body { padding: 1.5rem 2rem 2rem; }
+    .chef-wall-body p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 1rem; }
+    .btn-become-chef { width: 100%; padding: 0.9rem; background: linear-gradient(90deg,#7c3aed,#a78bfa); color: white; font-weight: 700; border: none; border-radius: 12px; font-size: 0.95rem; cursor: pointer; font-family: 'Nunito', sans-serif; margin-bottom: 8px; }
+    .btn-skip-sub { width: 100%; padding: 0.7rem; font-size: 0.85rem; border-radius: 10px; background: none; color: var(--muted); font-weight: 600; border: 1.5px solid var(--border); cursor: pointer; font-family: 'Nunito', sans-serif; margin-top: 8px; }
+    .add-recipe-modal { background: var(--surface); border-radius: 22px; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; animation: slideUp 0.2s ease; box-shadow: 0 20px 60px rgba(10,20,80,0.3); }
+    .add-recipe-top { background: linear-gradient(135deg,#1a3fa0,#4a7de8); padding: 1.75rem 2rem; color: white; display: flex; align-items: center; justify-content: space-between; }
+    .add-recipe-top h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; }
+    .add-recipe-top p { opacity: 0.8; font-size: 0.82rem; margin-top: 2px; }
+    .add-recipe-body { padding: 1.75rem 2rem 2rem; }
+    .img-upload-area { border: 2px dashed var(--border); border-radius: 14px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--bg); position: relative; overflow: hidden; margin-bottom: 1.25rem; }
+    .img-upload-area:hover { border-color: var(--accent); background: var(--accent-light); }
+    .img-upload-area img.preview-img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; display: block; }
+    .upload-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .ing-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .ing-row { display: flex; gap: 8px; align-items: center; }
+    .ing-row .ing-qty { width: 90px; flex-shrink: 0; }
+    .ing-row .ing-name { flex: 1; }
+    .ing-row .del-ing { width: 32px; height: 32px; border: 1.5px solid var(--border); background: var(--bg); border-radius: 8px; cursor: pointer; font-size: 1rem; color: #e44; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .ing-row .del-ing:hover { background: #fee2e2; }
+    .btn-add-ing { background: var(--accent-light); color: var(--accent); border: 1.5px solid #c8d5f8; border-radius: 8px; padding: 7px 14px; font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; width: 100%; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-submit-recipe { width: 100%; padding: 0.9rem; font-size: 0.98rem; border-radius: 12px; background: linear-gradient(90deg,#1a3fa0,#4a7de8); color: white; font-weight: 700; border: none; cursor: pointer; font-family: 'Nunito', sans-serif; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .community-banner { background: linear-gradient(135deg,#d1fae5,#a7f3d0); border: 1.5px solid #6ee7b7; border-radius: 16px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 14px; margin-bottom: 2rem; }
+    .community-banner-icon { font-size: 2.5rem; }
+    .community-banner h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: #065f46; margin-bottom: 2px; }
+    .community-banner p { font-size: 0.8rem; color: #047857; }
+    .delete-recipe-btn { display: inline-flex; align-items: center; gap: 5px; background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; border-radius: 8px; padding: 6px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: 'Nunito', sans-serif; margin-top: 12px; }
+    .author-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--green-light); color: var(--green); border-radius: 20px; padding: 3px 10px; font-size: 0.73rem; font-weight: 700; border: 1px solid #86efac; margin-left: 8px; }
+    #toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent3); color: white; padding: 0.75rem 1.5rem; border-radius: 40px; font-size: 0.85rem; font-weight: 600; z-index: 999; transition: transform 0.3s ease; white-space: nowrap; box-shadow: var(--shadow-lg); }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    .no-results { grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--muted); }
+    .change-photo-btn { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 8px; padding: 4px 10px; font-size: 0.73rem; font-weight: 700; font-family: 'Nunito', sans-serif; cursor: pointer; }
+    .admin-info-box { background: linear-gradient(135deg,#fff1f1,#fff); border: 2px solid #fca5a5; border-radius: 16px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 12px; }
+    .admin-info-box .admin-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .admin-info-box strong { font-size: 0.85rem; color: #b91c1c; display: block; }
+    .admin-info-box span { font-size: 0.75rem; color: var(--muted); }
+    @media(max-width:700px) { .profile-cols { grid-template-columns: 1fr; } .profile-hero-inner { flex-direction: column; text-align: center; } .profile-hero-badges { justify-content: center; } }
+    @media(max-width:640px) { header { padding: 0 0.75rem; gap: 6px; } .header-center { display: none; } main,.profile-wrapper { padding: 1rem; } .filters,.chips-bar { padding: 0.6rem 1rem; } .breadcrumb-bar { padding: 0.5rem 1rem; } .grid { grid-template-columns: repeat(auto-fill,minmax(155px,1fr)); gap: 12px; } .hero { padding: 2rem 1.5rem; } .hero h1 { font-size: 1.5rem; } .form-row { grid-template-columns: 1fr; } .add-recipe-body { padding: 1.25rem; } .btn-register { display: none; } .role-selector { grid-template-columns: 1fr; } .lang-trigger span.lang-name { display: none; } .otp-box { width: 38px; height: 46px; font-size: 1.1rem; } }
+  </style>
+</head>
+<body>
+
+<!-- ✅ EmailJS Configuration Banner (ek baar setup karo, phir hide ho jaega) -->
+<div class="config-banner" id="ejs-banner">
+  <span>⚙️ <strong>EmailJS Setup:</strong> Real OTP emails ke liye apni IDs dalo — <a href="https://dashboard.emailjs.com" target="_blank">Get free at emailjs.com</a></span>
+  <div class="cfg-inputs">
+    <input id="cfg-service" placeholder="Service ID (e.g. service_abc123)" />
+    <input id="cfg-template" placeholder="Template ID (e.g. template_xyz)" />
+    <input id="cfg-pubkey" placeholder="Public Key" />
+    <button onclick="saveEmailJSConfig()">💾 Save</button>
+    <button onclick="document.getElementById('ejs-banner').style.display='none'" style="background:#fee2e2;color:#b91c1c">✕ Hide</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <button class="btn-back" id="btn-back" onclick="goBack()">← <span id="t-back">Back</span></button>
+    <div class="logo" onclick="showHome()">Recipe<span>Find</span></div>
+  </div>
+  <div class="header-center">
+    <input type="text" id="search-input" placeholder="Search recipes…" />
+    <button class="btn-search" onclick="searchMeals()" id="t-search-btn">Search</button>
+  </div>
+  <div class="header-right" id="header-right">
+    <div class="lang-wrap" id="lang-wrap">
+      <button class="lang-trigger" onclick="toggleLangMenu(event)" id="lang-trigger">
+        <span id="lang-flag">🌐</span>
+        <span class="lang-name" id="lang-label">Language</span>
+        <span>▾</span>
+      </button>
+      <div class="lang-dropdown" id="lang-dropdown">
+        <div class="lang-search-box">
+          <input type="text" id="lang-search" placeholder="Search language…" oninput="filterLangs(this.value)" />
+        </div>
+        <div id="lang-list"></div>
+      </div>
+    </div>
+    <button class="btn-register" onclick="openAuthModal('register')" id="t-btn-register">Register</button>
+    <button class="btn-login" onclick="openAuthModal('login')" id="t-btn-login">Login</button>
+  </div>
+</header>
+
+<div class="breadcrumb-bar" id="breadcrumb-bar">
+  <span class="bc-item" onclick="showHome()">🏠 <span id="t-home-bc">Home</span></span>
+  <span class="bc-sep">›</span>
+  <span class="bc-current" id="bc-current-label">Page</span>
+</div>
+
+<div class="filters">
+  <label id="t-filter-label">Filter:</label>
+  <select id="category-filter" onchange="filterByCategory()"><option value="" id="t-all-cats">All categories</option></select>
+  <select id="area-filter" onchange="filterByArea()"><option value="" id="t-all-areas">All cuisines</option></select>
+</div>
+<div class="chips-bar" id="chips-bar"></div>
+
+<div id="app-root">
+  <div id="page-home">
+    <main>
+      <div class="hero">
+        <div class="hero-badge" id="t-hero-badge">✨ 300+ Recipes Available</div>
+        <h1 id="t-hero-title">Discover the World's Finest Recipes</h1>
+        <p id="t-hero-sub">From Indian curries to Italian pasta — browse every cuisine</p>
+        <button class="hero-cta" onclick="openAddRecipeModal()" id="t-hero-cta">✏️ Share Your Recipe</button>
+      </div>
+      <div id="home-sections"></div>
+    </main>
+  </div>
+  <div id="page-search" style="display:none">
+    <main>
+      <div id="results-meta" class="results-meta"></div>
+      <div id="results" class="grid"></div>
+    </main>
+  </div>
+  <div id="page-profile" style="display:none">
+    <div class="profile-wrapper">
+      <div class="profile-hero-banner" id="profile-hero-banner"></div>
+      <div class="profile-cols">
+        <div>
+          <div class="profile-card">
+            <div class="profile-card-header">
+              <div class="profile-card-title">❤️ <span id="t-saved-recipes">Saved Recipes</span></div>
+              <span class="profile-card-count" id="fav-count-badge">0 saved</span>
+            </div>
+            <div class="profile-card-body"><div id="fav-grid" class="profile-recipe-grid"></div></div>
+          </div>
+          <div class="profile-card" id="my-recipes-card" style="display:none">
+            <div class="profile-card-header">
+              <div class="profile-card-title">👨‍🍳 <span id="t-my-recipes">My Recipes</span></div>
+              <span class="profile-card-count" id="my-recipe-count-badge">0 shared</span>
+            </div>
+            <div class="profile-card-body"><div id="my-recipes-grid" class="profile-recipe-grid"></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="profile-card" id="sub-card-profile"></div>
+          <div class="profile-card">
+            <div class="profile-card-header"><div class="profile-card-title">⚙️ <span id="t-edit-profile">Edit Profile</span></div></div>
+            <div class="profile-card-body">
+              <div class="edit-profile-row">
+                <div class="edit-profile-avatar-preview" id="edit-avatar-preview"></div>
+                <div style="flex:1">
+                  <div style="font-size:0.75rem;color:var(--muted);font-weight:600;margin-bottom:4px" id="t-display-name">Display Name</div>
+                  <input class="form-input" id="edit-name" style="padding:0.55rem 0.9rem"/>
+                </div>
+              </div>
+              <div class="profile-action-row">
+                <button class="btn-save-profile" onclick="saveProfile()" id="t-save-btn">💾 Save</button>
+                <button class="btn-logout-profile" onclick="logout()" id="t-logout-btn">🚪 Logout</button>
+              </div>
+            </div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-card-header"><div class="profile-card-title">🔗 <span id="t-quick-actions">Quick Actions</span></div></div>
+            <div class="profile-card-body" style="padding:0.5rem 1.4rem">
+              <div class="quick-link-item" id="quick-add-recipe" onclick="openAddRecipeModal()">
+                <div class="quick-link-icon" style="background:#ebf0ff">✏️</div>
+                <div class="quick-link-text"><strong id="t-share-recipe">Share a Recipe</strong><span id="t-publish-dish">Publish your dish</span></div>
+                <span class="quick-link-arrow">›</span>
+              </div>
+              <div class="quick-link-item" onclick="showCommunityPage(null)">
+                <div class="quick-link-icon" style="background:#dcfce7">👥</div>
+                <div class="quick-link-text"><strong id="t-community">Community</strong><span id="t-browse-all">Browse all recipes</span></div>
+                <span class="quick-link-arrow">›</span>
+              </div>
+              <div class="quick-link-item" onclick="showHome()">
+                <div class="quick-link-icon" style="background:#fef3c7">🍽️</div>
+                <div class="quick-link-text"><strong id="t-explore">Explore Recipes</strong><span id="t-search-world">Search world cuisines</span></div>
+                <span class="quick-link-arrow">›</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="page-community" style="display:none">
+    <main>
+      <div class="community-banner">
+        <div class="community-banner-icon">👨‍🍳</div>
+        <div><h3 id="t-comm-title">Community Recipes</h3><p id="t-comm-sub">Recipes shared by our amazing food lovers!</p></div>
+      </div>
+      <div id="community-results-meta" class="results-meta"></div>
+      <div id="community-grid" class="grid"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════
+   EMAILJS CONFIGURATION
+   emailjs.com par free account banao:
+   1. Gmail service add karo
+   2. Template banao with variables:
+      {{to_email}}, {{otp_code}}, {{user_name}}
+   3. IDs copy karo neeche
+═══════════════════════════════════ */
+let EJS_CONFIG = {
+  serviceId: localStorage.getItem('rf_ejs_service') || '',
+  templateId: localStorage.getItem('rf_ejs_template') || '',
+  publicKey:  localStorage.getItem('rf_ejs_pubkey') || ''
+};
+
+function saveEmailJSConfig() {
+  const s = document.getElementById('cfg-service')?.value.trim();
+  const t = document.getElementById('cfg-template')?.value.trim();
+  const p = document.getElementById('cfg-pubkey')?.value.trim();
+  if (!s || !t || !p) { alert('Teeno fields bharo!'); return; }
+  EJS_CONFIG = { serviceId: s, templateId: t, publicKey: p };
+  localStorage.setItem('rf_ejs_service', s);
+  localStorage.setItem('rf_ejs_template', t);
+  localStorage.setItem('rf_ejs_pubkey', p);
+  emailjs.init(p);
+  const banner = document.getElementById('ejs-banner');
+  banner.innerHTML = '✅ <strong>EmailJS configured!</strong> Ab real OTP emails ayenge. <button onclick="this.parentElement.style.display=\'none\'" style="padding:4px 10px;background:white;border:none;border-radius:6px;font-weight:700;cursor:pointer;margin-left:10px">Hide</button>';
+  banner.classList.add('saved');
+}
+
+function isEmailJSConfigured() {
+  return EJS_CONFIG.serviceId && EJS_CONFIG.templateId && EJS_CONFIG.publicKey;
+}
+
+async function sendOtpEmail(toEmail, otpCode, userName) {
+  if (!isEmailJSConfigured()) {
+    // Demo mode — console mein print
+    console.log(`%c🔑 OTP for ${toEmail}: ${otpCode}`, 'background:#1a3fa0;color:white;padding:8px 16px;border-radius:6px;font-size:14px;font-weight:bold');
+    return { demo: true };
+  }
+  // Real email via EmailJS
+  return emailjs.send(EJS_CONFIG.serviceId, EJS_CONFIG.templateId, {
+    to_email: toEmail,
+    passcode: otpCode,
+    user_name: userName || 'User',
+    app_name: 'RecipeFind',
+    expiry: '2 minutes'
+  }, EJS_CONFIG.publicKey);
+}
+
+// Load saved config on startup
+if (EJS_CONFIG.publicKey) {
+  emailjs.init(EJS_CONFIG.publicKey);
+  const banner = document.getElementById('ejs-banner');
+  if (banner) {
+    document.getElementById('cfg-service').value = EJS_CONFIG.serviceId;
+    document.getElementById('cfg-template').value = EJS_CONFIG.templateId;
+    document.getElementById('cfg-pubkey').value = EJS_CONFIG.publicKey;
+    banner.innerHTML = '✅ <strong>EmailJS configured!</strong> Real OTP emails active hain. <button onclick="document.getElementById(\'ejs-banner\').style.display=\'none\'" style="padding:4px 10px;background:white;border:none;border-radius:6px;font-weight:700;cursor:pointer;margin-left:10px">Hide</button> <button onclick="resetEmailJSConfig()" style="padding:4px 10px;background:#fee2e2;color:#b91c1c;border:none;border-radius:6px;font-weight:700;cursor:pointer">Reset</button>';
+    banner.classList.add('saved');
+  }
+}
+
+function resetEmailJSConfig() {
+  localStorage.removeItem('rf_ejs_service');
+  localStorage.removeItem('rf_ejs_template');
+  localStorage.removeItem('rf_ejs_pubkey');
+  location.reload();
+}
+
+/* ═══════════════════════════════════
+   SECURITY
+═══════════════════════════════════ */
+function sanitize(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#x27;').replace(/\//g,'&#x2F;');
+}
+const rateLimits = {};
+function checkRateLimit(key, max, windowMs) {
+  const now = Date.now();
+  if (!rateLimits[key]) rateLimits[key] = [];
+  rateLimits[key] = rateLimits[key].filter(t => now - t < windowMs);
+  if (rateLimits[key].length >= max) return false;
+  rateLimits[key].push(now); return true;
+}
+function generateToken() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function validateSession(user) {
+  if (!user || !user.sessionToken) return false;
+  const stored = registeredUsers.find(u => u.id === user.id);
+  return stored && stored.sessionToken === user.sessionToken;
+}
+
+const ADMIN_EMAILS = ['admin@recipefind.com', 'owner@recipefind.com'];
+function isAdminUser(user) {
+  if (!user) return false;
+  return ADMIN_EMAILS.includes((user.email || '').toLowerCase()) || user.role === 'admin';
+}
+
+const MEAL_BASE = "https://www.themealdb.com/api/json/v1/1";
+const PROXY_URL = "https://corsproxy.io/?url=";
+let currentUser = null, favouriteIds = new Set(), proxyMode = false;
+let pageHistory = [], currentPage = "page-home", currentLang = 'hi';
+let registeredUsers  = JSON.parse(localStorage.getItem("rf_users") || "[]");
+let communityRecipes = JSON.parse(localStorage.getItem("rf_community_recipes") || "[]");
+let sessionUser      = JSON.parse(localStorage.getItem("rf_session") || "null");
+
+// Forgot PW state
+let fpwOtpCode = null, fpwEmail = null, fpwOtpTimer = null, fpwTimerSeconds = 120;
+
+const ALL_AREAS = ["American","British","Canadian","Chinese","Croatian","Dutch","Egyptian",
+  "Filipino","French","Greek","Indian","Irish","Italian","Jamaican","Japanese","Kenyan",
+  "Malaysian","Mexican","Moroccan","Polish","Portuguese","Russian","Spanish","Thai",
+  "Tunisian","Turkish","Ukrainian","Vietnamese"];
+const AREA_EMOJI = {
+  American:"🇺🇸",British:"🇬🇧",Canadian:"🇨🇦",Chinese:"🇨🇳",Croatian:"🇭🇷",Dutch:"🇳🇱",
+  Egyptian:"🇪🇬",Filipino:"🇵🇭",French:"🇫🇷",Greek:"🇬🇷",Indian:"🇮🇳",Irish:"🇮🇪",
+  Italian:"🇮🇹",Jamaican:"🇯🇲",Japanese:"🇯🇵",Kenyan:"🇰🇪",Malaysian:"🇲🇾",Mexican:"🇲🇽",
+  Moroccan:"🇲🇦",Polish:"🇵🇱",Portuguese:"🇵🇹",Russian:"🇷🇺",Spanish:"🇪🇸",Thai:"🇹🇭",
+  Tunisian:"🇹🇳",Turkish:"🇹🇷",Ukrainian:"🇺🇦",Vietnamese:"🇻🇳"
+};
+const AREA_FALLBACK = {
+  American:["burger","chicken wings"],Indian:["chicken tikka","biryani"],
+  Dutch:["dutch baby"],French:["quiche","ratatouille"],Croatian:["cevapi"],
+  Filipino:["adobo"],Kenyan:["ugali"],Polish:["pierogi"],Portuguese:["bacalhau"],
+  Tunisian:["couscous"],Ukrainian:["borscht"]
+};
+
+/* ─── LANGUAGES ─── */
+const LANGUAGES = [
+  {code:'hi',flag:'🇮🇳',name:'हिन्दी',english:'Hindi',region:'South Asia'},
+  {code:'bn',flag:'🇧🇩',name:'বাংলা',english:'Bengali',region:'South Asia'},
+  {code:'ur',flag:'🇵🇰',name:'اردو',english:'Urdu',region:'South Asia'},
+  {code:'ta',flag:'🇮🇳',name:'தமிழ்',english:'Tamil',region:'South Asia'},
+  {code:'te',flag:'🇮🇳',name:'తెలుగు',english:'Telugu',region:'South Asia'},
+  {code:'mr',flag:'🇮🇳',name:'मराठी',english:'Marathi',region:'South Asia'},
+  {code:'gu',flag:'🇮🇳',name:'ગુજરાતી',english:'Gujarati',region:'South Asia'},
+  {code:'zh',flag:'🇨🇳',name:'中文',english:'Chinese',region:'East Asia'},
+  {code:'ja',flag:'🇯🇵',name:'日本語',english:'Japanese',region:'East Asia'},
+  {code:'ko',flag:'🇰🇷',name:'한국어',english:'Korean',region:'East Asia'},
+  {code:'ar',flag:'🇸🇦',name:'العربية',english:'Arabic',region:'Middle East'},
+  {code:'tr',flag:'🇹🇷',name:'Türkçe',english:'Turkish',region:'Middle East'},
+  {code:'en',flag:'🇬🇧',name:'English',english:'English',region:'Europe'},
+  {code:'fr',flag:'🇫🇷',name:'Français',english:'French',region:'Europe'},
+  {code:'de',flag:'🇩🇪',name:'Deutsch',english:'German',region:'Europe'},
+  {code:'es',flag:'🇪🇸',name:'Español',english:'Spanish',region:'Europe'},
+  {code:'it',flag:'🇮🇹',name:'Italiano',english:'Italian',region:'Europe'},
+  {code:'pt',flag:'🇧🇷',name:'Português',english:'Portuguese',region:'Europe'},
+  {code:'ru',flag:'🇷🇺',name:'Русский',english:'Russian',region:'Europe'},
+  {code:'sw',flag:'🇰🇪',name:'Kiswahili',english:'Swahili',region:'Africa'},
+];
+
+const T = {
+  en:{
+    back:'Back',searchPlaceholder:'Search pasta, chicken, curry…',searchBtn:'Search',
+    filter:'Filter:',allCats:'All categories',allAreas:'All cuisines',
+    heroBadge:'✨ 300+ Recipes',heroTitle:"Discover the World's Finest Recipes",
+    heroSub:'From Indian curries to Italian pasta — browse every cuisine',
+    heroCta:'✏️ Share Your Recipe',homeLabel:'Home',
+    savedRecipes:'Saved Recipes',myRecipes:'My Recipes',
+    editProfile:'Edit Profile',displayName:'Display Name',
+    saveBtn:'💾 Save',logoutBtn:'🚪 Logout',quickActions:'Quick Actions',
+    shareRecipe:'Share a Recipe',publishDish:'Publish your dish',
+    community:'Community',browseAll:'Browse all recipes',
+    explore:'Explore Recipes',searchWorld:'Search world cuisines',
+    commTitle:'Community Recipes',commSub:'Recipes shared by our amazing food lovers!',
+    loginBtn:'Login',registerBtn:'Register',languageBtn:'Language',
+    viewerRole:'Viewer',chefRole:'Chef / Creator',
+    viewerSub:'View and save recipes',chefSub:'Share recipes with community',
+    loginTitle:'Welcome Back!',registerTitle:'Create Account',
+    emailLabel:'Email Address',passwordLabel:'Password',nameLabel:'Full Name',
+    confirmPwLabel:'Confirm Password',loginCta:'Login →',registerCta:'Create Account →',
+    noAccount:"Don't have an account?",haveAccount:'Already have an account?',
+    adminTitle:'Admin Dashboard',adminBadge:'👑 ADMIN',
+    forgotPw:'Forgot Password?',fpwTitle:'Reset Password',
+    fpwSub:"Enter your registered email and we'll send you a reset code.",
+    fpwSendCode:'Send Reset Code',fpwVerify:'Verify Code',
+    fpwNewPw:'New Password',fpwSetPw:'Set New Password',
+    fpwSuccess:'Password reset successfully! You can now login.',
+    fpwOtpSent:'A 6-digit OTP has been sent to',
+    fpwOtpInvalid:'Invalid or expired code. Try again.',
+    fpwResend:'Resend Code',fpwResendIn:'Resend in',
+    fpwBack:'← Back to Login',fpwEnterCode:'Enter the 6-digit code',
+  },
+  hi:{
+    back:'वापस',searchPlaceholder:'पास्ता, चिकन, करी खोजें…',searchBtn:'खोजें',
+    filter:'फ़िल्टर:',allCats:'सभी श्रेणियाँ',allAreas:'सभी व्यंजन',
+    heroBadge:'✨ 300+ रेसिपी',heroTitle:'दुनिया की बेहतरीन रेसिपी खोजें',
+    heroSub:'भारतीय करी से इतालवी पास्ता तक — हर व्यंजन ब्राउज़ करें',
+    heroCta:'✏️ अपनी रेसिपी शेयर करें',homeLabel:'होम',
+    savedRecipes:'सेव की गई रेसिपी',myRecipes:'मेरी रेसिपी',
+    editProfile:'प्रोफाइल संपादित करें',displayName:'डिस्प्ले नाम',
+    saveBtn:'💾 सेव करें',logoutBtn:'🚪 लॉगआउट',quickActions:'त्वरित क्रियाएं',
+    shareRecipe:'रेसिपी शेयर करें',publishDish:'अपनी डिश प्रकाशित करें',
+    community:'समुदाय',browseAll:'सभी रेसिपी देखें',
+    explore:'रेसिपी एक्सप्लोर करें',searchWorld:'विश्व व्यंजन खोजें',
+    commTitle:'समुदाय रेसिपी',commSub:'हमारे खाने के शौकीनों द्वारा शेयर की गई रेसिपी!',
+    loginBtn:'लॉगिन',registerBtn:'रजिस्टर',languageBtn:'भाषा',
+    viewerRole:'दर्शक',chefRole:'शेफ / क्रिएटर',
+    viewerSub:'रेसिपी देखें और सेव करें',chefSub:'समुदाय के साथ रेसिपी शेयर करें',
+    loginTitle:'वापस आपका स्वागत है!',registerTitle:'अकाउंट बनाएं',
+    emailLabel:'ईमेल पता',passwordLabel:'पासवर्ड',nameLabel:'पूरा नाम',
+    confirmPwLabel:'पासवर्ड कन्फर्म करें',loginCta:'लॉगिन करें →',registerCta:'अकाउंट बनाएं →',
+    noAccount:'अकाउंट नहीं है?',haveAccount:'पहले से अकाउंट है?',
+    adminTitle:'एडमिन डैशबोर्ड',adminBadge:'👑 एडमिन',
+    forgotPw:'पासवर्ड भूल गए?',fpwTitle:'पासवर्ड रीसेट करें',
+    fpwSub:'अपना रजिस्टर्ड ईमेल दर्ज करें, हम OTP भेजेंगे।',
+    fpwSendCode:'OTP भेजें',fpwVerify:'OTP सत्यापित करें',
+    fpwNewPw:'नया पासवर्ड',fpwSetPw:'नया पासवर्ड सेट करें',
+    fpwSuccess:'पासवर्ड सफलतापूर्वक रीसेट हो गया! अब लॉगिन करें।',
+    fpwOtpSent:'6-अंकीय OTP भेजा गया',
+    fpwOtpInvalid:'गलत या समय-समाप्त OTP। फिर से प्रयास करें।',
+    fpwResend:'OTP दोबारा भेजें',fpwResendIn:'दोबारा भेजें',
+    fpwBack:'← लॉगिन पर वापस',fpwEnterCode:'6-अंकीय OTP दर्ज करें',
+  },
+};
+function t(key) { const lang = T[currentLang]||T['en']; return lang[key]||T['en'][key]||key; }
+
+function buildLangMenu() {
+  const list = document.getElementById('lang-list');
+  const regions = [...new Set(LANGUAGES.map(l=>l.region))];
+  list.innerHTML = regions.map(region => {
+    const langs = LANGUAGES.filter(l=>l.region===region);
+    return `<div class="lang-group-label">${region}</div>`+langs.map(l=>`<div class="lang-option${currentLang===l.code?' active':''}" onclick="setLanguage('${l.code}')"><span class="lflag">${l.flag}</span><span>${l.name}</span><span style="font-size:0.72rem;color:var(--muted);margin-left:auto">${l.english}</span></div>`).join('');
+  }).join('');
+}
+function filterLangs(q) {
+  const list = document.getElementById('lang-list'); if(!q){buildLangMenu();return;}
+  const ql=q.toLowerCase();
+  const filtered=LANGUAGES.filter(l=>l.name.toLowerCase().includes(ql)||l.english.toLowerCase().includes(ql));
+  list.innerHTML=filtered.map(l=>`<div class="lang-option${currentLang===l.code?' active':''}" onclick="setLanguage('${l.code}')"><span class="lflag">${l.flag}</span><span>${l.name}</span><span style="font-size:0.72rem;color:var(--muted);margin-left:auto">${l.english}</span></div>`).join('')||`<div style="padding:1rem;text-align:center;color:var(--muted);font-size:0.82rem">Not found</div>`;
+}
+function toggleLangMenu(e) {
+  e.stopPropagation();
+  const dd=document.getElementById('lang-dropdown');
+  dd.classList.toggle('open');
+  if(dd.classList.contains('open')){buildLangMenu();document.getElementById('lang-search').focus();}
+}
+document.addEventListener('click',()=>{const dd=document.getElementById('lang-dropdown');if(dd)dd.classList.remove('open');});
+function setLanguage(code) {
+  currentLang=code; localStorage.setItem('rf_lang',code);
+  const dd=document.getElementById('lang-dropdown'); if(dd)dd.classList.remove('open');
+  const lang=LANGUAGES.find(l=>l.code===code);
+  if(lang){const lf=document.getElementById('lang-flag');const ll=document.getElementById('lang-label');if(lf)lf.textContent=lang.flag;if(ll)ll.textContent=lang.name;}
+  applyTranslations(); buildLangMenu();
+}
+function applyTranslations() {
+  const map={'t-back':'back','t-search-btn':'searchBtn','t-filter-label':'filter','t-all-cats':'allCats','t-all-areas':'allAreas','t-hero-badge':'heroBadge','t-hero-title':'heroTitle','t-hero-sub':'heroSub','t-hero-cta':'heroCta','t-home-bc':'homeLabel','t-saved-recipes':'savedRecipes','t-my-recipes':'myRecipes','t-edit-profile':'editProfile','t-display-name':'displayName','t-save-btn':'saveBtn','t-logout-btn':'logoutBtn','t-quick-actions':'quickActions','t-share-recipe':'shareRecipe','t-publish-dish':'publishDish','t-community':'community','t-browse-all':'browseAll','t-explore':'explore','t-search-world':'searchWorld','t-comm-title':'commTitle','t-comm-sub':'commSub','t-btn-login':'loginBtn','t-btn-register':'registerBtn'};
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=t(key);});
+  const si=document.getElementById('search-input');if(si)si.placeholder=t('searchPlaceholder');
+  const rtlLangs=['ar','ur','he','fa'];document.body.style.direction=rtlLangs.includes(currentLang)?'rtl':'ltr';
+}
+
+/* ─── AUTH ─── */
+async function hashPassword(pw) {
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw+"rf_salt_2025"));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function saveUsers(){localStorage.setItem("rf_users",JSON.stringify(registeredUsers));}
+function saveSession(user){currentUser=user;localStorage.setItem("rf_session",JSON.stringify(user));updateHeaderUI();}
+function clearSession(){currentUser=null;localStorage.removeItem("rf_session");updateHeaderUI();}
+async function registerUser(name,email,password,role){
+  if(!checkRateLimit('register',5,60000))return{error:'Too many attempts.'};
+  const cleanEmail=(email||'').toLowerCase().trim();
+  const cleanName=sanitize(name);
+  if(registeredUsers.find(u=>u.email===cleanEmail))return{error:'Email already registered.'};
+  if(password.length<8)return{error:'Password must be at least 8 characters.'};
+  if(!/[A-Z]/.test(password))return{error:'Password needs at least 1 uppercase letter.'};
+  if(!/[0-9]/.test(password))return{error:'Password needs at least 1 number.'};
+  const hashed=await hashPassword(password);
+  const token=generateToken();
+  const isAdmin=ADMIN_EMAILS.includes(cleanEmail);
+  const user={id:"u_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:cleanName,email:cleanEmail,password:hashed,role:isAdmin?'admin':(role||"viewer"),avatar:`https://ui-avatars.com/api/?name=${encodeURIComponent(cleanName)}&background=${isAdmin?'dc2626':role==="chef"?"7c3aed":"2f5fce"}&color=fff&size=80`,joinedAt:new Date().toISOString(),favourites:[],sessionToken:token};
+  registeredUsers.push(user);saveUsers();return{user};
+}
+async function loginUser(email,password){
+  if(!checkRateLimit('login_'+email,5,300000))return{error:'Too many attempts. Wait 5 minutes.'};
+  const cleanEmail=(email||'').toLowerCase().trim();
+  const user=registeredUsers.find(u=>u.email===cleanEmail);
+  if(!user)return{error:'Email not registered.'};
+  const hashed=await hashPassword(password);
+  if(user.password!==hashed)return{error:'Incorrect password.'};
+  const idx=registeredUsers.findIndex(u=>u.id===user.id);
+  registeredUsers[idx].sessionToken=generateToken();saveUsers();return{user:registeredUsers[idx]};
+}
+function getUserFavourites(){if(!currentUser)return new Set();const u=registeredUsers.find(u=>u.id===currentUser.id);return new Set((u&&u.favourites)||[]);}
+function toggleLocalFav(mealId){
+  if(!validateSession(currentUser)){clearSession();openAuthModal('login');return false;}
+  const idx=registeredUsers.findIndex(u=>u.id===currentUser.id);if(idx<0)return false;
+  const favs=registeredUsers[idx].favourites||[];const has=favs.includes(mealId);
+  if(has)registeredUsers[idx].favourites=favs.filter(f=>f!==mealId);
+  else registeredUsers[idx].favourites=[...favs,mealId];
+  saveUsers();localStorage.setItem("rf_session",JSON.stringify(registeredUsers[idx]));return!has;
+}
+
+/* ═══════════════════════════════════
+   ✅ FORGOT PASSWORD — EMAILJS POWERED
+═══════════════════════════════════ */
+function generateOtp(){return String(Math.floor(100000+Math.random()*900000));}
+function clearFpwTimer(){if(fpwOtpTimer){clearInterval(fpwOtpTimer);fpwOtpTimer=null;}}
+
+function openForgotPassword() {
+  clearFpwTimer(); fpwOtpCode=null; fpwEmail=null;
+  const body=document.getElementById("auth-body"); if(!body)return;
+  const ejsWarning = !isEmailJSConfigured() ? `
+    <div class="ejsw">⚠️ <strong>EmailJS configured nahi hai.</strong> OTP sirf browser console mein dikheга (demo mode).<br>
+    Real email ke liye <a href="#" onclick="document.getElementById('ejs-banner').style.display='flex';document.getElementById('modal-container').innerHTML=''">setup karo ↑</a></div>` : '';
+  body.innerHTML = `
+    <div class="fpw-screen">
+      <button class="fpw-back-btn" onclick="switchAuthTab('login')">← ${t('fpwBack')}</button>
+      <div class="fpw-icon-box">🔑</div>
+      <div class="fpw-title">${t('fpwTitle')}</div>
+      <div class="fpw-sub">${t('fpwSub')}</div>
+      <div class="step-dots"><div class="step-dot active" id="sd1"></div><div class="step-dot" id="sd2"></div><div class="step-dot" id="sd3"></div></div>
+      ${ejsWarning}
+      <div id="auth-msg"></div>
+      <div class="form-group">
+        <label class="form-label">📧 ${t('emailLabel')}</label>
+        <input class="form-input" id="fpw-email" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <button class="btn-full" id="fpw-send-btn" onclick="fpwSendCode()">${t('fpwSendCode')}</button>
+    </div>`;
+}
+
+async function fpwSendCode() {
+  const emailEl=document.getElementById("fpw-email"); if(!emailEl)return;
+  const email=emailEl.value.trim().toLowerCase();
+  if(!email||!/\S+@\S+\.\S+/.test(email)){showAuthMsg("Valid email dalo","error");return;}
+  const user=registeredUsers.find(u=>u.email===email);
+  if(!user){showAuthMsg("Is email se koi account nahi mila।","error");return;}
+
+  // Show sending state
+  const sendBtn=document.getElementById("fpw-send-btn");
+  if(sendBtn){sendBtn.disabled=true;sendBtn.innerHTML='⏳ OTP bheja ja raha hai...';}
+  const msgEl=document.getElementById("auth-msg");
+  if(msgEl){msgEl.className="auth-msg info";msgEl.textContent="📨 OTP bheja ja raha hai...";}
+
+  fpwEmail=email; fpwOtpCode=generateOtp();
+
+  try {
+    const result = await sendOtpEmail(email, fpwOtpCode, user.name);
+    if (result && result.demo) {
+      // Demo mode
+      console.log(`%c🔑 OTP for ${email}: ${fpwOtpCode}`, 'background:#1a3fa0;color:white;padding:8px 16px;border-radius:6px;font-size:16px;font-weight:bold;letter-spacing:2px');
+      showFpwOtpScreen(true); // pass demo=true
+    } else {
+      showFpwOtpScreen(false);
+    }
+  } catch(err) {
+    console.error('EmailJS error:', err);
+    if(sendBtn){sendBtn.disabled=false;sendBtn.innerHTML=t('fpwSendCode');}
+    showAuthMsg("Email bhejne mein error. Console mein OTP dekho ya EmailJS check karo।","error");
+    // Fallback to demo
+    console.log(`%c🔑 OTP (fallback): ${fpwOtpCode}`, 'background:#dc2626;color:white;padding:8px 16px;border-radius:6px;font-size:16px;font-weight:bold');
+    setTimeout(()=>showFpwOtpScreen(true), 1500);
+  }
+}
+
+function showFpwOtpScreen(isDemoMode=false) {
+  const body=document.getElementById("auth-body"); if(!body)return;
+  fpwTimerSeconds=120;
+  const demoNote = isDemoMode ? `<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;font-size:0.75rem;color:#92400e;margin-bottom:10px;text-align:center">⚠️ <strong>Demo Mode:</strong> OTP browser console (F12) mein dekho</div>` : `<div style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:8px;padding:8px 12px;font-size:0.75rem;color:#065f46;margin-bottom:10px;text-align:center">✅ OTP aapke email <strong>${fpwEmail}</strong> par bheja gaya!</div>`;
+  body.innerHTML=`
+    <div class="fpw-screen">
+      <button class="fpw-back-btn" onclick="openForgotPassword()">← Back</button>
+      <div class="fpw-icon-box">📨</div>
+      <div class="fpw-title">${t('fpwVerify')}</div>
+      <div class="fpw-sub">${t('fpwOtpSent')} <strong>${fpwEmail}</strong></div>
+      <div class="step-dots"><div class="step-dot done" id="sd1"></div><div class="step-dot active" id="sd2"></div><div class="step-dot" id="sd3"></div></div>
+      ${demoNote}
+      <div id="auth-msg"></div>
+      <div style="margin-bottom:0.5rem;font-size:0.8rem;font-weight:700;color:var(--muted);text-align:center">${t('fpwEnterCode')}</div>
+      <div class="otp-row" id="otp-row">
+        ${[0,1,2,3,4,5].map(i=>`<input class="otp-box" id="otp-${i}" type="text" inputmode="numeric" maxlength="1" oninput="otpInput(this,${i})" onkeydown="otpKeydown(event,${i})" onpaste="otpPaste(event,${i})" autocomplete="one-time-code"/>`).join('')}
+      </div>
+      <div class="otp-timer" id="otp-timer-display">${t('fpwResendIn')} <span id="otp-countdown">2:00</span></div>
+      <span class="resend-link disabled" id="resend-link" onclick="fpwResend()">🔄 ${t('fpwResend')}</span>
+      <button class="btn-full" onclick="fpwVerifyOtp()" style="margin-top:0.5rem">${t('fpwVerify')} →</button>
+    </div>`;
+  document.getElementById("otp-0")?.focus();
+  startOtpTimer();
+}
+
+function startOtpTimer(){
+  clearFpwTimer(); fpwTimerSeconds=120;
+  fpwOtpTimer=setInterval(()=>{
+    fpwTimerSeconds--;
+    const el=document.getElementById("otp-countdown");
+    const resend=document.getElementById("resend-link");
+    const timerDisplay=document.getElementById("otp-timer-display");
+    if(!el){clearFpwTimer();return;}
+    const m=Math.floor(fpwTimerSeconds/60),s=fpwTimerSeconds%60;
+    el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(fpwTimerSeconds<=0){clearFpwTimer();if(timerDisplay)timerDisplay.style.display='none';if(resend){resend.classList.remove('disabled');resend.style.display='block';}}
+  },1000);
+}
+
+async function fpwResend(){
+  fpwOtpCode=generateOtp();
+  const user=registeredUsers.find(u=>u.email===fpwEmail);
+  const resend=document.getElementById("resend-link");
+  const timerDisplay=document.getElementById("otp-timer-display");
+  if(resend){resend.classList.add('disabled');resend.style.display='none';}
+  if(timerDisplay)timerDisplay.style.display='block';
+  [0,1,2,3,4,5].forEach(i=>{const b=document.getElementById(`otp-${i}`);if(b){b.value='';b.classList.remove('filled');}});
+  document.getElementById("otp-0")?.focus();
+  try {
+    const r=await sendOtpEmail(fpwEmail,fpwOtpCode,user?.name||'User');
+    if(r&&r.demo){showAuthMsg(`OTP console mein dekho (demo mode)`,"info");}
+    else{showAuthMsg(`Naya OTP ${fpwEmail} par bheja gaya`,"success");}
+  } catch(e) {
+    console.log(`%c🔑 New OTP: ${fpwOtpCode}`,'background:#dc2626;color:white;padding:6px 14px;border-radius:6px;font-size:15px;font-weight:bold');
+    showAuthMsg(`OTP browser console mein dekho`,"info");
+  }
+  startOtpTimer();
+}
+
+function otpInput(el,idx){el.value=el.value.replace(/\D/g,'').slice(0,1);if(el.value){el.classList.add('filled');if(idx<5)document.getElementById(`otp-${idx+1}`)?.focus();}else{el.classList.remove('filled');}}
+function otpKeydown(e,idx){if(e.key==='Backspace'&&!e.target.value&&idx>0){const prev=document.getElementById(`otp-${idx-1}`);if(prev){prev.value='';prev.classList.remove('filled');prev.focus();}}}
+function otpPaste(e,startIdx){e.preventDefault();const text=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);text.split('').forEach((ch,i)=>{const box=document.getElementById(`otp-${startIdx+i}`);if(box){box.value=ch;box.classList.add('filled');}});const nextFocus=Math.min(startIdx+text.length,5);document.getElementById(`otp-${nextFocus}`)?.focus();}
+function getOtpValue(){return[0,1,2,3,4,5].map(i=>document.getElementById(`otp-${i}`)?.value||'').join('');}
+function fpwVerifyOtp(){
+  const entered=getOtpValue();
+  if(entered.length<6){showAuthMsg("Saare 6 digits bharo","error");shakeOtp();return;}
+  if(entered!==fpwOtpCode){showAuthMsg(t('fpwOtpInvalid'),"error");shakeOtp();[0,1,2,3,4,5].forEach(i=>{const b=document.getElementById(`otp-${i}`);if(b){b.value='';b.classList.remove('filled');}});document.getElementById("otp-0")?.focus();return;}
+  clearFpwTimer();showFpwNewPasswordScreen();
+}
+function shakeOtp(){const row=document.getElementById("otp-row");if(!row)return;row.classList.add('shake');setTimeout(()=>row.classList.remove('shake'),500);}
+
+function showFpwNewPasswordScreen(){
+  const body=document.getElementById("auth-body");if(!body)return;
+  body.innerHTML=`
+    <div class="fpw-screen">
+      <div class="fpw-icon-box">🔐</div>
+      <div class="fpw-title">${t('fpwNewPw')}</div>
+      <div class="fpw-sub">Apne account ke liye naya strong password banao.</div>
+      <div class="step-dots"><div class="step-dot done" id="sd1"></div><div class="step-dot done" id="sd2"></div><div class="step-dot active" id="sd3"></div></div>
+      <div id="auth-msg"></div>
+      <div class="form-group">
+        <label class="form-label">🔒 ${t('passwordLabel')}</label>
+        <div class="pw-wrap"><input class="form-input" id="fpw-new-pw" type="password" autocomplete="new-password" oninput="checkPwStrength(this.value)"/><button class="pw-eye" onclick="togglePwVisibility('fpw-new-pw',this)" type="button">👁</button></div>
+        <div class="pw-strength"><div class="pw-strength-fill" id="pw-fill"></div></div>
+        <div class="pw-hint" id="pw-hint">Min 8 chars, 1 uppercase, 1 number</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">🔒 ${t('confirmPwLabel')}</label>
+        <div class="pw-wrap"><input class="form-input" id="fpw-confirm-pw" type="password" autocomplete="new-password"/><button class="pw-eye" onclick="togglePwVisibility('fpw-confirm-pw',this)" type="button">👁</button></div>
+      </div>
+      <button class="btn-full" onclick="fpwSetNewPassword()">${t('fpwSetPw')}</button>
+    </div>`;
+}
+
+async function fpwSetNewPassword(){
+  const pw=document.getElementById("fpw-new-pw")?.value;
+  const pw2=document.getElementById("fpw-confirm-pw")?.value;
+  if(!pw||pw.length<8){showAuthMsg("Password kam se kam 8 characters ka hona chahiye।","error");return;}
+  if(!/[A-Z]/.test(pw)){showAuthMsg("1 uppercase letter zaroori hai।","error");return;}
+  if(!/[0-9]/.test(pw)){showAuthMsg("1 number zaroori hai।","error");return;}
+  if(pw!==pw2){showAuthMsg("Passwords match nahi kar rahe।","error");return;}
+  const idx=registeredUsers.findIndex(u=>u.email===fpwEmail);
+  if(idx<0){showAuthMsg("User nahi mila।","error");return;}
+  const hashed=await hashPassword(pw);
+  registeredUsers[idx].password=hashed;registeredUsers[idx].sessionToken=generateToken();saveUsers();
+  fpwOtpCode=null;fpwEmail=null;
+  const body=document.getElementById("auth-body");
+  if(body){body.innerHTML=`<div class="fpw-screen" style="text-align:center;padding:1rem 0"><div style="font-size:3.5rem;margin-bottom:1rem">✅</div><div class="fpw-title" style="color:var(--green)">Ho Gaya!</div><div class="fpw-sub" style="margin-bottom:1.5rem">${t('fpwSuccess')}</div><button class="btn-full" onclick="switchAuthTab('login')" style="background:var(--green)">🔐 Login Karo</button></div>`;}
+}
+
+/* ─── NAVIGATION ─── */
+function showPage(id,label){if(currentPage!==id)pageHistory.push(currentPage);currentPage=id;["page-home","page-search","page-profile","page-community"].forEach(p=>document.getElementById(p).style.display=p===id?"":"none");updateNavUI(id,label);}
+function updateNavUI(pageId,label){const backBtn=document.getElementById("btn-back");const bcBar=document.getElementById("breadcrumb-bar");const bcLabel=document.getElementById("bc-current-label");if(pageId==="page-home"){backBtn.classList.remove("visible");bcBar.classList.remove("visible");pageHistory=[];}else{backBtn.classList.add("visible");bcBar.classList.add("visible");if(bcLabel)bcLabel.textContent=label||"";}}
+function goBack(){if(!pageHistory.length){showHome();return;}const prev=pageHistory.pop();currentPage=prev;["page-home","page-search","page-profile","page-community"].forEach(p=>document.getElementById(p).style.display=p===prev?"":"none");updateNavUI(prev,"");if(prev==="page-home")pageHistory=[];}
+function showHome(){document.getElementById("search-input").value="";document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));document.getElementById("category-filter").value="";document.getElementById("area-filter").value="";pageHistory=[];currentPage="page-home";["page-home","page-search","page-profile","page-community"].forEach(p=>document.getElementById(p).style.display=p==="page-home"?"":"none");updateNavUI("page-home");}
+
+/* ─── API ─── */
+async function mealFetch(path){const targetURL=MEAL_BASE+path;if(!proxyMode){try{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),5000);const r=await fetch(targetURL,{signal:ctrl.signal});clearTimeout(timer);if(r.ok)return r.json();}catch(e){proxyMode=true;}}const r=await fetch(PROXY_URL+encodeURIComponent(targetURL));return r.json();}
+async function fetchMealsByArea(area){try{const data=await mealFetch(`/filter.php?a=${encodeURIComponent(area)}`);if(data&&data.meals&&data.meals.length)return data.meals;}catch(e){}const terms=AREA_FALLBACK[area]||[area.toLowerCase()];const seen=new Set(),results=[];for(const term of terms){try{const data=await mealFetch(`/search.php?s=${encodeURIComponent(term)}`);if(data&&data.meals)for(const m of data.meals){if(!seen.has(m.idMeal)){seen.add(m.idMeal);results.push(m);}}}catch(e){}if(results.length>=8)break;}return results;}
+
+/* ─── UI HELPERS ─── */
+function toast(msg,dur=2400){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),dur);}
+function skeletonHTML(n){return Array(n).fill(`<div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div></div>`).join("");}
+function showSkeletons(id,n=8){const g=document.getElementById(id);if(g)g.innerHTML=skeletonHTML(n);}
+
+function updateHeaderUI(){
+  const hr=document.getElementById("header-right");
+  const langHtml=`<div class="lang-wrap" id="lang-wrap"><button class="lang-trigger" onclick="toggleLangMenu(event)"><span id="lang-flag">${LANGUAGES.find(l=>l.code===currentLang)?.flag||'🌐'}</span><span class="lang-name" id="lang-label">${LANGUAGES.find(l=>l.code===currentLang)?.name||'Language'}</span><span>▾</span></button><div class="lang-dropdown" id="lang-dropdown"><div class="lang-search-box"><input type="text" id="lang-search" placeholder="Search language…" oninput="filterLangs(this.value)"/></div><div id="lang-list"></div></div></div>`;
+  if(currentUser){const isAdmin=isAdminUser(currentUser);const isChef=currentUser.role==="chef"||isAdmin;hr.innerHTML=langHtml+(isAdmin?`<span class="admin-crown">👑 ADMIN</span>`:'')+( isChef&&!isAdmin?`<button class="btn-add-recipe" onclick="openAddRecipeModal()">✏️ Add</button>`:'')+`<div class="avatar-btn" onclick="showProfilePage()" title="${sanitize(currentUser.name)}"><img src="${currentUser.avatar}" alt="${sanitize(currentUser.name)}" onerror="this.style.display='none'"/></div>`;}
+  else{hr.innerHTML=langHtml+`<button class="btn-register" onclick="openAuthModal('register')" id="t-btn-register">${t('registerBtn')}</button><button class="btn-login" onclick="openAuthModal('login')" id="t-btn-login">${t('loginBtn')}</button>`;}
+}
+
+function buildChips(){document.getElementById("chips-bar").innerHTML=`<span class="chip" onclick="showCommunityPage(this)" style="background:var(--green-light);color:var(--green);border-color:#6ee7b7">👨‍🍳 Community</span>`+ALL_AREAS.map(a=>`<span class="chip" onclick="filterByAreaChip('${a}',this)">${AREA_EMOJI[a]||'🍽️'} ${a}</span>`).join('');}
+async function loadFilters(){try{const[cats,areas]=await Promise.all([mealFetch("/categories.php"),mealFetch("/list.php?a=list")]);const cs=document.getElementById("category-filter");(cats.categories||[]).forEach(c=>{const o=document.createElement("option");o.value=c.strCategory;o.textContent=c.strCategory;cs.appendChild(o);});const as=document.getElementById("area-filter");(areas.meals||[]).forEach(a=>{const o=document.createElement("option");o.value=a.strArea;o.textContent=a.strArea;as.appendChild(o);});}catch(e){}}
+
+/* ─── CARDS ─── */
+function renderCards(meals,gridId,label=""){const g=document.getElementById(gridId);if(!g)return;const meta=document.getElementById("results-meta");if(!meals||!meals.length){g.innerHTML=`<div class="no-results">😕 No recipes found</div>`;return;}const list=meals.slice(0,24);if(meta&&label)meta.textContent=`${list.length} recipes — ${label}`;g.innerHTML=list.map(m=>`<div class="card" onclick="openMeal('${m.idMeal}')"><button class="fav-btn" onclick="event.stopPropagation();toggleFav('${m.idMeal}')">${favouriteIds.has(m.idMeal)?"❤️":"🤍"}</button><img src="${m.strMealThumb||''}" alt="${sanitize(m.strMeal||'')}" loading="lazy"/><div class="card-body"><div class="card-title">${sanitize(m.strMeal||'')}</div><div class="card-meta">${sanitize(m.strArea||'')}${m.strArea&&m.strCategory?' · ':''}${sanitize(m.strCategory||'')}</div>${m.strCategory?`<span class="card-tag">${sanitize(m.strCategory)}</span>`:''}</div></div>`).join('');}
+function renderCommunityCards(recipes){if(!recipes||!recipes.length)return'<div class="no-results">No community recipes yet 🎉</div>';return recipes.map(r=>`<div class="card" onclick="openCommunityMeal('${sanitize(r.id)}')"><span class="community-badge">Community</span><img src="${r.image||''}" alt="${sanitize(r.title)}" loading="lazy" onerror="this.style.background='#dde6ff';this.style.height='148px'"/><div class="card-body"><div class="card-title">${sanitize(r.title)}</div><div class="card-meta">by ${sanitize(r.authorName)}${r.cookTime?' · ⏱ '+sanitize(r.cookTime)+' min':''}</div><span class="card-tag user-tag">👨‍🍳 Community</span></div></div>`).join('');}
+
+async function loadHomePage(){
+  const sections=document.getElementById("home-sections");
+  let communitySection=communityRecipes.length>0?`<div style="margin-bottom:2rem"><div class="section-heading">👨‍🍳 Community Recipes <span style="font-size:0.75rem;font-weight:600;color:var(--green);font-family:'Nunito',sans-serif;background:var(--green-light);padding:2px 10px;border-radius:20px;margin-left:8px">${communityRecipes.length}</span></div><div id="sec-community" class="grid">${renderCommunityCards(communityRecipes.slice(0,6))}</div></div>`:'';
+  const featured=[{area:"Indian",emoji:"🇮🇳",label:"Indian Classics"},{area:"Italian",emoji:"🇮🇹",label:"Italian Favourites"},{area:"Chinese",emoji:"🇨🇳",label:"Chinese Delights"},{area:"American",emoji:"🇺🇸",label:"American Comfort Food"},{area:"French",emoji:"🇫🇷",label:"French Cuisine"},{area:"Mexican",emoji:"🇲🇽",label:"Mexican Fiesta"}];
+  sections.innerHTML=communitySection+featured.map(f=>`<div style="margin-bottom:2rem"><div class="section-heading">${f.emoji} ${f.label}</div><div id="sec-${f.area.toLowerCase()}" class="grid">${skeletonHTML(6)}</div></div>`).join('');
+  for(const f of featured){try{const meals=await fetchMealsByArea(f.area);renderCards(meals.slice(0,6),`sec-${f.area.toLowerCase()}`);}catch(e){const g=document.getElementById(`sec-${f.area.toLowerCase()}`);if(g)g.innerHTML=`<div class="no-results">😕 Could not load</div>`;}}
+}
+
+/* ─── SEARCH ─── */
+async function searchMeals(){const q=document.getElementById("search-input").value.trim();if(!q)return;document.getElementById("category-filter").value="";document.getElementById("area-filter").value="";document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));showPage("page-search",`Search: "${sanitize(q)}"`);showSkeletons("results",8);document.getElementById("results-meta").textContent="Searching…";try{const data=await mealFetch(`/search.php?s=${encodeURIComponent(q)}`);const ql=q.toLowerCase();const communityMatches=communityRecipes.filter(r=>r.title.toLowerCase().includes(ql));const g=document.getElementById("results");const apiMeals=data.meals||[];document.getElementById("results-meta").textContent=`${apiMeals.length+communityMatches.length} recipes — "${sanitize(q)}"`;g.innerHTML=communityMatches.map(r=>`<div class="card" onclick="openCommunityMeal('${sanitize(r.id)}')"><span class="community-badge">Community</span><img src="${r.image||''}" alt="${sanitize(r.title)}" loading="lazy" onerror="this.style.display='none'"/><div class="card-body"><div class="card-title">${sanitize(r.title)}</div><div class="card-meta">by ${sanitize(r.authorName)}</div><span class="card-tag user-tag">👨‍🍳 Community</span></div></div>`).join('')+apiMeals.slice(0,24).map(m=>`<div class="card" onclick="openMeal('${m.idMeal}')"><button class="fav-btn" onclick="event.stopPropagation();toggleFav('${m.idMeal}')">${favouriteIds.has(m.idMeal)?"❤️":"🤍"}</button><img src="${m.strMealThumb||''}" alt="${sanitize(m.strMeal||'')}" loading="lazy"/><div class="card-body"><div class="card-title">${sanitize(m.strMeal||'')}</div><div class="card-meta">${sanitize(m.strArea||'')}${m.strArea&&m.strCategory?' · ':''}${sanitize(m.strCategory||'')}</div>${m.strCategory?`<span class="card-tag">${sanitize(m.strCategory)}</span>`:''}</div></div>`).join('');if(!(apiMeals.length+communityMatches.length))g.innerHTML='<div class="no-results">😕 No recipes found</div>';}catch(e){document.getElementById("results").innerHTML=`<div class="no-results">⚠️ Network error</div>`;}}
+async function filterByAreaChip(area,el){document.getElementById("search-input").value="";document.getElementById("category-filter").value="";document.getElementById("area-filter").value=area;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));el.classList.add("active");showPage("page-search",`${AREA_EMOJI[area]||''} ${area}`);showSkeletons("results",8);const meals=await fetchMealsByArea(area);renderCards(meals,"results",`${AREA_EMOJI[area]||''} ${area} Cuisine`);}
+async function filterByCategory(){const c=document.getElementById("category-filter").value;document.getElementById("area-filter").value="";document.getElementById("search-input").value="";document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));if(!c){showHome();return;}showPage("page-search",c);showSkeletons("results",8);try{const data=await mealFetch(`/filter.php?c=${encodeURIComponent(c)}`);renderCards(data.meals,"results",c);}catch(e){}}
+async function filterByArea(){const a=document.getElementById("area-filter").value;document.getElementById("category-filter").value="";document.getElementById("search-input").value="";document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));if(!a){showHome();return;}showPage("page-search",`${AREA_EMOJI[a]||''} ${a}`);showSkeletons("results",8);const meals=await fetchMealsByArea(a);renderCards(meals,"results",`${AREA_EMOJI[a]||''} ${a} Cuisine`);}
+function showCommunityPage(el){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));if(el)el.classList.add("active");showPage("page-community",t('commTitle'));document.getElementById("community-results-meta").textContent=`${communityRecipes.length} community recipe${communityRecipes.length!==1?'s':''}`;document.getElementById("community-grid").innerHTML=communityRecipes.length?renderCommunityCards(communityRecipes):'<div class="no-results">No community recipes yet!<br><br><button class="btn-full" style="max-width:200px;margin:auto" onclick="openAddRecipeModal()">✏️ Add Recipe</button></div>';}
+
+/* ─── MODALS ─── */
+async function openMeal(id){try{const data=await mealFetch(`/lookup.php?i=${encodeURIComponent(id)}`);const m=data.meals[0];const ings=[];for(let i=1;i<=20;i++){const ing=m[`strIngredient${i}`],meas=m[`strMeasure${i}`];if(ing&&ing.trim())ings.push(`${meas?meas.trim()+' ':''}${ing.trim()}`);}const isFav=favouriteIds.has(m.idMeal);document.getElementById("modal-container").innerHTML=`<div class="overlay" onclick="if(event.target===this)this.remove()"><div class="modal" onclick="event.stopPropagation()"><img class="modal-hero-img" src="${m.strMealThumb}" alt="${sanitize(m.strMeal)}"/><div class="modal-body"><div class="modal-header"><div><div class="modal-title">${sanitize(m.strMeal)}</div><div class="modal-sub">${sanitize(m.strArea||'')}${m.strArea&&m.strCategory?' · ':''}${sanitize(m.strCategory||'')}</div></div><div style="display:flex;gap:8px;align-items:center"><button class="fav-btn" style="position:static;width:36px;height:36px" onclick="toggleFav('${m.idMeal}')">${isFav?"❤️":"🤍"}</button><button class="close-btn" onclick="document.getElementById('modal-container').innerHTML=''">✕</button></div></div><div class="modal-section-title">Ingredients</div><div class="ing-pills">${ings.map(i=>`<span class="ing-pill">${sanitize(i)}</span>`).join('')}</div><div class="modal-section-title">Instructions</div><p class="instructions">${sanitize(m.strInstructions||'No instructions.').replace(/\r?\n\r?\n/g,'<br><br>').replace(/\r?\n/g,' ')}</p>${m.strYoutube?`<a class="yt-link" href="${sanitize(m.strYoutube)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`:''}</div></div></div>`;}catch(e){toast("⚠️ Recipe could not be loaded");}}
+function openCommunityMeal(id){if(!/^cr_[0-9]+_[a-z0-9]+$/.test(id))return;const r=communityRecipes.find(x=>x.id===id);if(!r)return;const ings=(r.ingredients||[]).filter(i=>i.name&&i.name.trim());const isOwner=currentUser&&currentUser.id===r.authorId;const isAdmin=isAdminUser(currentUser);document.getElementById("modal-container").innerHTML=`<div class="overlay" onclick="if(event.target===this)this.remove()"><div class="modal" onclick="event.stopPropagation()">${r.image?`<img class="modal-hero-img" src="${r.image}" alt="${sanitize(r.title)}" onerror="this.style.display='none'"/>`:`<div style="height:60px"></div>`}<div class="modal-body"><div class="modal-header"><div><div class="modal-title">${sanitize(r.title)} <span class="author-pill">👨‍🍳 Community</span></div><div class="modal-sub">by <strong>${sanitize(r.authorName)}</strong>${r.cookTime?' · ⏱ '+sanitize(r.cookTime)+' min':''}${r.servings?' · 🍽 '+sanitize(r.servings)+' servings':''}</div></div><button class="close-btn" onclick="document.getElementById('modal-container').innerHTML=''">✕</button></div><div class="modal-section-title">Ingredients</div><div class="ing-pills">${ings.map(i=>`<span class="ing-pill">${sanitize(i.qty?i.qty+' ':'')}${sanitize(i.name)}</span>`).join('')}</div><div class="modal-section-title">Instructions</div><p class="instructions">${sanitize(r.instructions||'No instructions.').replace(/\n\n/g,'<br><br>').replace(/\n/g,' ')}</p>${(isOwner||isAdmin)?`<button class="delete-recipe-btn" onclick="deleteMyRecipe('${sanitize(r.id)}')">🗑️ Delete Recipe</button>`:''}</div></div></div>`;}
+function deleteMyRecipe(id){if(!currentUser)return;const r=communityRecipes.find(x=>x.id===id);if(!r)return;if(r.authorId!==currentUser.id&&!isAdminUser(currentUser)){toast("❌ Not authorized");return;}if(!confirm("Delete this recipe?"))return;communityRecipes=communityRecipes.filter(r=>r.id!==id);localStorage.setItem("rf_community_recipes",JSON.stringify(communityRecipes));document.getElementById("modal-container").innerHTML="";toast("🗑️ Recipe deleted");showCommunityPage(null);}
+function toggleFav(mealId){if(!currentUser){openAuthModal('login');return;}const saved=toggleLocalFav(mealId);if(saved===false)return;if(saved){favouriteIds.add(mealId);toast("❤️ Saved!");}else{favouriteIds.delete(mealId);toast("🤍 Removed");}}
+
+/* ─── AUTH MODAL ─── */
+let selectedRole="viewer";
+function openAuthModal(tab='login'){selectedRole="viewer";clearFpwTimer();document.getElementById("modal-container").innerHTML=`<div class="overlay" onclick="if(event.target===this){clearFpwTimer();this.remove()}"><div class="auth-modal" onclick="event.stopPropagation()"><div class="auth-top"><span class="auth-emoji">🍽️</span><h2>RecipeFind</h2><p>${tab==='login'?t('loginTitle'):t('registerTitle')}</p></div><div class="auth-tabs"><button class="auth-tab ${tab==='login'?'active':''}" id="tab-login" onclick="switchAuthTab('login')">🔐 ${t('loginBtn')}</button><button class="auth-tab ${tab==='register'?'active':''}" id="tab-register" onclick="switchAuthTab('register')">✨ ${t('registerBtn')}</button></div><div class="auth-body" id="auth-body"><div id="auth-msg"></div>${tab==='login'?loginFormHTML():registerFormHTML()}</div></div></div>`;}
+function switchAuthTab(tab){clearFpwTimer();const tl=document.getElementById("tab-login");const tr=document.getElementById("tab-register");if(tl)tl.classList.toggle("active",tab==='login');if(tr)tr.classList.toggle("active",tab==='register');const body=document.getElementById("auth-body");if(body)body.innerHTML=`<div id="auth-msg"></div>`+(tab==='login'?loginFormHTML():registerFormHTML());selectedRole="viewer";}
+
+function loginFormHTML(){return `<div class="form-group"><label class="form-label">📧 ${t('emailLabel')}</label><input class="form-input" id="auth-email" type="email" placeholder="you@example.com" autocomplete="email"/></div><div class="form-group"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><label class="form-label" style="margin-bottom:0">🔒 ${t('passwordLabel')}</label><span class="forgot-pw-link" onclick="openForgotPassword()">${t('forgotPw')}</span></div><div class="pw-wrap"><input class="form-input" id="auth-pw" type="password" autocomplete="current-password"/><button class="pw-eye" onclick="togglePwVisibility('auth-pw',this)" type="button">👁</button></div></div><button class="btn-full" onclick="doLogin()">${t('loginCta')}</button><div class="auth-switch">${t('noAccount')} <a onclick="switchAuthTab('register')">${t('registerBtn')}</a></div>`;}
+
+function registerFormHTML(){return `<div style="margin-bottom:1rem"><div class="form-label" style="margin-bottom:8px">🎭 Role <span style="color:#e44">*</span></div><div class="role-selector"><div class="role-card selected" id="role-viewer" onclick="selectRole('viewer')"><span class="role-check">✓</span><span class="role-card-icon">👀</span><div class="role-card-title">${t('viewerRole')}</div><div class="role-card-sub">${t('viewerSub')}</div></div><div class="role-card" id="role-chef" onclick="selectRole('chef')"><span class="role-check">✓</span><span class="role-card-icon">👨‍🍳</span><div class="role-card-title">${t('chefRole')}</div><div class="role-card-sub">${t('chefSub')}</div></div></div></div><div class="form-group"><label class="form-label">👤 ${t('nameLabel')}</label><input class="form-input" id="auth-name" type="text" autocomplete="name"/></div><div class="form-group"><label class="form-label">📧 ${t('emailLabel')}</label><input class="form-input" id="auth-email" type="email" autocomplete="email"/></div><div class="form-group"><label class="form-label">🔒 ${t('passwordLabel')}</label><div class="pw-wrap"><input class="form-input" id="auth-pw" type="password" autocomplete="new-password" oninput="checkPwStrength(this.value)"/><button class="pw-eye" onclick="togglePwVisibility('auth-pw',this)" type="button">👁</button></div><div class="pw-strength"><div class="pw-strength-fill" id="pw-fill"></div></div><div class="pw-hint" id="pw-hint">Min 8 chars, 1 uppercase, 1 number</div></div><div class="form-group"><label class="form-label">🔒 ${t('confirmPwLabel')}</label><div class="pw-wrap"><input class="form-input" id="auth-pw2" type="password" autocomplete="new-password"/><button class="pw-eye" onclick="togglePwVisibility('auth-pw2',this)" type="button">👁</button></div></div><button class="btn-full" onclick="doRegister()">${t('registerCta')}</button><div class="auth-switch">${t('haveAccount')} <a onclick="switchAuthTab('login')">${t('loginBtn')}</a></div>`;}
+
+function selectRole(role){selectedRole=role;const vCard=document.getElementById("role-viewer");const cCard=document.getElementById("role-chef");if(!vCard||!cCard)return;vCard.className="role-card"+(role==="viewer"?" selected":"");cCard.className="role-card"+(role==="chef"?" selected-chef":"");}
+function togglePwVisibility(inputId,btn){const inp=document.getElementById(inputId);if(!inp)return;inp.type=inp.type==='password'?'text':'password';btn.textContent=inp.type==='password'?'👁':'🙈';}
+function checkPwStrength(pw){const fill=document.getElementById("pw-fill"),hint=document.getElementById("pw-hint");if(!fill||!hint)return;let score=0;if(pw.length>=8)score++;if(pw.length>=12)score++;if(/[A-Z]/.test(pw))score++;if(/[0-9]/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;const colors=["#ef4444","#f97316","#eab308","#22c55e","#16a34a"];const labels=["Very weak","Weak","OK","Good","Strong 💪"];fill.style.width=Math.min(100,score*20)+"%";fill.style.background=colors[score-1]||"#ef4444";hint.textContent=pw.length===0?"Min 8 chars, 1 uppercase, 1 number":(labels[score-1]||"Very weak");hint.style.color=colors[score-1]||"var(--muted)";}
+function showAuthMsg(msg,type){const el=document.getElementById("auth-msg");if(el){el.className="auth-msg "+type;el.textContent=msg;}}
+
+async function doLogin(){const email=document.getElementById("auth-email")?.value.trim();const pw=document.getElementById("auth-pw")?.value;if(!email||!pw){showAuthMsg("Saare fields bharo","error");return;}const res=await loginUser(email,pw);if(res.error){showAuthMsg(res.error,"error");return;}const fresh=registeredUsers.find(u=>u.id===res.user.id)||res.user;saveSession(fresh);favouriteIds=getUserFavourites();document.getElementById("modal-container").innerHTML="";const roleLabel=isAdminUser(fresh)?'👑 Admin':(fresh.role==="chef"?"👨‍🍳 Chef":"👀 Viewer");toast(`✅ Welcome back, ${fresh.name}! (${roleLabel})`);}
+async function doRegister(){const name=document.getElementById("auth-name")?.value.trim();const email=document.getElementById("auth-email")?.value.trim();const pw=document.getElementById("auth-pw")?.value;const pw2=document.getElementById("auth-pw2")?.value;if(!name||!email||!pw||!pw2){showAuthMsg("Saare fields bharo","error");return;}if(!/\S+@\S+\.\S+/.test(email)){showAuthMsg("Valid email dalo","error");return;}if(pw!==pw2){showAuthMsg("Passwords match nahi kar rahe","error");return;}const res=await registerUser(name,email,pw,selectedRole);if(res.error){showAuthMsg(res.error,"error");return;}saveSession(res.user);favouriteIds=getUserFavourites();document.getElementById("modal-container").innerHTML="";toast(`🎉 Welcome, ${res.user.name}!`);}
+
+/* ─── PROFILE ─── */
+function showProfilePage(){if(!currentUser){openAuthModal('login');return;}showPage("page-profile",t('editProfile'));const fresh=registeredUsers.find(u=>u.id===currentUser.id)||currentUser;const myRecipes=communityRecipes.filter(r=>r.authorId===fresh.id);const favCount=favouriteIds.size;const initials=fresh.name.split(" ").map(n=>n[0]).join("").toUpperCase().slice(0,2);const joinedDate=new Date(fresh.joinedAt).toLocaleDateString("en-IN",{year:"numeric",month:"long"});const isChef=fresh.role==="chef"||fresh.role==="admin";const isAdmin=isAdminUser(fresh);const roleBadgeClass=isAdmin?"admin-badge":(isChef?"chef-badge":"viewer-badge");const roleLabel=isAdmin?`👑 ${t('adminBadge')}`:(isChef?"👨‍🍳 Chef":"👀 Viewer");document.getElementById("profile-hero-banner").innerHTML=`<div class="profile-hero-inner"><div class="profile-avatar-ring"><img src="${fresh.avatar}" alt="${sanitize(fresh.name)}" onerror="this.outerHTML='<div class=\\'profile-avatar-initials\\'>${sanitize(initials)}</div>'"/></div><div class="profile-hero-text"><h2>${sanitize(fresh.name)}</h2><div class="profile-email">${sanitize(fresh.email)}</div><div class="profile-hero-badges"><span class="profile-badge ${roleBadgeClass}">${roleLabel}</span>${isAdmin?`<span class="profile-badge admin-badge">✅ Full Access</span>`:''}<span class="member-since-pill">📅 Since ${joinedDate}</span></div></div></div><div class="profile-stats-strip"><div class="profile-stat"><div class="profile-stat-num">${favCount}</div><div class="profile-stat-label">Saved</div></div><div class="profile-stat"><div class="profile-stat-num">${isChef?myRecipes.length:"—"}</div><div class="profile-stat-label">My Recipes</div></div><div class="profile-stat"><div class="profile-stat-num">${communityRecipes.length}</div><div class="profile-stat-label">Community</div></div></div>`;const myRecipesCard=document.getElementById("my-recipes-card");if(isChef||isAdmin){myRecipesCard.style.display="";document.getElementById("my-recipe-count-badge").textContent=`${myRecipes.length} shared`;document.getElementById("my-recipes-grid").innerHTML=myRecipes.length===0?`<div class="profile-empty"><span class="profile-empty-icon">👨‍🍳</span><p>No recipes shared yet.</p><button class="btn-save-profile" style="margin-top:10px;font-size:0.82rem;padding:0.5rem 1rem" onclick="openAddRecipeModal()">✏️ Add Recipe</button></div>`:myRecipes.map(r=>`<div class="profile-recipe-item" onclick="openCommunityMeal('${sanitize(r.id)}')"><img src="${r.image||''}" alt="${sanitize(r.title)}" onerror="this.style.background='#dde6ff';this.style.minHeight='78px'"/><div class="profile-recipe-item-label">${sanitize(r.title)}</div></div>`).join('');}else{myRecipesCard.style.display="none";}const subCard=document.getElementById("sub-card-profile");if(isAdmin){subCard.innerHTML=`<div class="admin-info-box" style="margin:1.25rem 1.4rem"><div class="admin-icon">👑</div><div><strong>${t('adminTitle')}</strong><span>You have full unrestricted access.</span></div></div>`;}else{subCard.innerHTML="";}const quickAdd=document.getElementById("quick-add-recipe");if(quickAdd)quickAdd.style.display=(isChef||isAdmin)?"":"none";document.getElementById("fav-count-badge").textContent=`${favCount} saved`;document.getElementById("fav-grid").innerHTML=favCount===0?`<div class="profile-empty"><span class="profile-empty-icon">❤️</span><p>No saved recipes.</p><p class="hint">Tap 🤍 on any recipe!</p></div>`:`<div class="profile-empty"><span class="profile-empty-icon">❤️</span><p><strong>${favCount}</strong> saved recipe${favCount!==1?"s":""}.</p></div>`;document.getElementById("edit-avatar-preview").innerHTML=`<img src="${fresh.avatar}" alt="${sanitize(fresh.name)}" onerror="this.style.display='none'"/>`;document.getElementById("edit-name").value=fresh.name;}
+function saveProfile(){if(!validateSession(currentUser)){clearSession();openAuthModal('login');return;}const name=document.getElementById("edit-name").value.trim();if(!name||name.length>50){toast("⚠️ Invalid name");return;}const cleanName=sanitize(name);const idx=registeredUsers.findIndex(u=>u.id===currentUser.id);if(idx<0)return;registeredUsers[idx].name=cleanName;const role=registeredUsers[idx].role;const color=isAdminUser(registeredUsers[idx])?'dc2626':(role==="chef"?"7c3aed":"2f5fce");registeredUsers[idx].avatar=`https://ui-avatars.com/api/?name=${encodeURIComponent(cleanName)}&background=${color}&color=fff&size=80`;saveUsers();saveSession(registeredUsers[idx]);toast("✅ Profile updated!");showProfilePage();}
+function logout(){clearSession();favouriteIds=new Set();showHome();toast("👋 Logged out");}
+
+/* ─── ADD RECIPE ─── */
+let uploadedImageBase64=null,ingredientRows=[];
+function openAddRecipeModal(){if(!currentUser){openAuthModal('login');return;}if(currentUser.role!=="chef"&&!isAdminUser(currentUser)){showChefWall();return;}ingredientRows=[{qty:"",name:""},{qty:"",name:""},{qty:"",name:""}];uploadedImageBase64=null;document.getElementById("modal-container").innerHTML=`<div class="overlay" onclick="if(event.target===this)closeAddRecipeModal()"><div class="add-recipe-modal" onclick="event.stopPropagation()"><div class="add-recipe-top"><div><h2>✏️ Share Recipe</h2><p>Share your dish with the community!</p></div><button class="close-btn" onclick="closeAddRecipeModal()" style="background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.3)">✕</button></div><div class="add-recipe-body"><div id="recipe-form-msg"></div><div class="form-group"><label class="form-label">📷 Photo (optional)</label><div class="img-upload-area" id="img-upload-area" onclick="document.getElementById('img-file-input').click()"><input type="file" id="img-file-input" accept="image/jpeg,image/png,image/webp" onchange="handleImageUpload(event)" style="display:none"/><span class="upload-icon">📸</span><div class="upload-label">Upload photo</div><div style="font-size:0.72rem;color:var(--muted);margin-top:4px">JPG, PNG, WEBP — max 3MB</div></div></div><div class="form-group"><label class="form-label">🍽️ Recipe Name <span style="color:#e44">*</span></label><input class="form-input" id="rf-title" placeholder="e.g. Maa ki Dal, Pasta Carbonara…" maxlength="80"/></div><div class="form-row"><div class="form-group"><label class="form-label">📂 Category</label><select class="form-select" id="rf-category"><option value="">Choose</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Dessert</option><option>Soup</option><option>Salad</option><option>Drink</option><option>Side Dish</option><option>Other</option></select></div><div class="form-group"><label class="form-label">🌍 Cuisine</label><select class="form-select" id="rf-cuisine"><option value="">Choose</option>${ALL_AREAS.map(a=>`<option>${a}</option>`).join('')}<option>Other</option></select></div></div><div class="form-row"><div class="form-group"><label class="form-label">⏱ Cook Time (min)</label><input class="form-input" id="rf-cooktime" type="number" placeholder="30" min="1" max="999"/></div><div class="form-group"><label class="form-label">🍽 Servings</label><input class="form-input" id="rf-servings" type="number" placeholder="4" min="1" max="50"/></div></div><div class="form-group"><label class="form-label">🥕 Ingredients <span style="color:#e44">*</span></label><div class="ing-list" id="ing-list-container"></div><button class="btn-add-ing" onclick="addIngredientRow()">+ Add Ingredient</button></div><div class="form-group"><label class="form-label">📋 Instructions <span style="color:#e44">*</span></label><textarea class="form-textarea" id="rf-instructions" placeholder="Step 1: …&#10;Step 2: …" maxlength="5000"></textarea></div><button class="btn-submit-recipe" onclick="submitRecipe()">🚀 Publish Recipe</button></div></div></div>`;renderIngredientRows();}
+function showChefWall(){document.getElementById("modal-container").innerHTML=`<div class="overlay" onclick="if(event.target===this)this.remove()"><div class="chef-wall" onclick="event.stopPropagation()"><div class="chef-wall-top"><span class="emoji">👨‍🍳</span><h2>Chef Account Needed</h2><p>Only Chef accounts can share recipes</p></div><div class="chef-wall-body"><p>Aapka account <strong>Viewer</strong> type ka hai. Sirf <strong>Chef / Creator</strong> accounts hi recipes share kar sakte hain!</p><button class="btn-become-chef" onclick="document.getElementById('modal-container').innerHTML='';openAuthModal('register')">✨ Create Chef Account</button><button class="btn-skip-sub" onclick="document.getElementById('modal-container').innerHTML=''">Cancel</button></div></div></div>`;}
+function closeAddRecipeModal(){document.getElementById("modal-container").innerHTML="";}
+function renderIngredientRows(){const c=document.getElementById("ing-list-container");if(!c)return;c.innerHTML=ingredientRows.map((row,i)=>`<div class="ing-row"><input class="form-input ing-qty" placeholder="Qty" value="${sanitize(row.qty)}" oninput="ingredientRows[${i}].qty=this.value.slice(0,20)" maxlength="20"/><input class="form-input ing-name" placeholder="Ingredient name" value="${sanitize(row.name)}" oninput="ingredientRows[${i}].name=this.value.slice(0,60)" maxlength="60"/><button class="del-ing" onclick="removeIngredientRow(${i})">✕</button></div>`).join('');}
+function addIngredientRow(){if(ingredientRows.length>=30){toast("Max 30 ingredients");return;}ingredientRows.push({qty:"",name:""});renderIngredientRows();setTimeout(()=>{const ins=document.querySelectorAll(".ing-name");if(ins.length)ins[ins.length-1].focus();},50);}
+function removeIngredientRow(i){if(ingredientRows.length<=1){toast("Kam se kam 1 ingredient chahiye");return;}ingredientRows.splice(i,1);renderIngredientRows();}
+function handleImageUpload(e){const file=e.target.files[0];if(!file)return;const allowedTypes=['image/jpeg','image/png','image/webp'];if(!allowedTypes.includes(file.type)){toast("⚠️ Only JPG, PNG, WEBP");return;}if(file.size>3*1024*1024){toast("⚠️ Max 3MB");return;}const reader=new FileReader();reader.onload=ev=>{if(!ev.target.result.startsWith('data:image/')){toast("⚠️ Invalid image");return;}uploadedImageBase64=ev.target.result;const area=document.getElementById("img-upload-area");area.innerHTML=`<img class="preview-img" src="${uploadedImageBase64}" alt="Preview"/><button class="change-photo-btn" onclick="event.stopPropagation();document.getElementById('img-file-input2').click()">✏️ Change</button><input type="file" id="img-file-input2" accept="image/jpeg,image/png,image/webp" onchange="handleImageUpload(event)" style="display:none"/>`;};reader.readAsDataURL(file);}
+function showRecipeFormMsg(msg,type){const el=document.getElementById("recipe-form-msg");if(el){el.className="auth-msg "+type;el.textContent=msg;}}
+function submitRecipe(){if(!validateSession(currentUser)){clearSession();openAuthModal('login');return;}const title=document.getElementById("rf-title")?.value.trim();const instructions=document.getElementById("rf-instructions")?.value.trim();if(!title){showRecipeFormMsg("⚠️ Recipe name chahiye","error");return;}if(!instructions){showRecipeFormMsg("⚠️ Instructions chahiye","error");return;}if(title.length>80){showRecipeFormMsg("⚠️ Title bahut lamba hai","error");return;}const validIngs=ingredientRows.filter(r=>r.name&&r.name.trim());if(!validIngs.length){showRecipeFormMsg("⚠️ Kam se kam 1 ingredient chahiye","error");return;}const newRecipe={id:"cr_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),title:sanitize(title),instructions:sanitize(instructions),authorName:sanitize(currentUser.name),authorId:currentUser.id,category:sanitize(document.getElementById("rf-category")?.value||''),cuisine:sanitize(document.getElementById("rf-cuisine")?.value||''),cookTime:sanitize(document.getElementById("rf-cooktime")?.value||''),servings:sanitize(document.getElementById("rf-servings")?.value||''),image:uploadedImageBase64||"",ingredients:validIngs.map(r=>({qty:sanitize(r.qty),name:sanitize(r.name)})),createdAt:new Date().toISOString()};communityRecipes.unshift(newRecipe);try{localStorage.setItem("rf_community_recipes",JSON.stringify(communityRecipes));}catch(e){toast("⚠️ Storage full — image too large");return;}closeAddRecipeModal();toast("🎉 Recipe published!");if(document.getElementById("page-home").style.display!=="none")loadHomePage();}
+
+/* ─── KEYBOARD + INIT ─── */
+document.getElementById("search-input").addEventListener("keydown",e=>{if(e.key==="Enter")searchMeals();});
+
+(async()=>{
+  const savedLang=localStorage.getItem('rf_lang')||'hi';
+  currentLang=savedLang;
+  const lang=LANGUAGES.find(l=>l.code===savedLang);
+  if(lang){document.getElementById('lang-flag').textContent=lang.flag;document.getElementById('lang-label').textContent=lang.name;}
+  applyTranslations(); buildChips(); loadFilters();
+  if(sessionUser){const found=registeredUsers.find(u=>u.id===sessionUser.id);if(found&&found.sessionToken===sessionUser.sessionToken){currentUser=found;favouriteIds=getUserFavourites();updateHeaderUI();}else{clearSession();}}
+  loadHomePage();
+})();
+</script>
+</body>
+</html>
