@@ -45,7 +45,7 @@ const dbRun = (sql, params=[]) => new Promise((res,rej) => db.run(sql, params, f
 app.use(cors({ origin: "*" }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
-
+app.use(express.static(path.join(__dirname)));
 let transporter;
 async function getTransporter() {
   if (transporter) return transporter;
